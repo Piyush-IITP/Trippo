@@ -1,0 +1,95 @@
+'use client';
+
+import {
+  Bike,
+  Bus,
+  Car,
+  Footprints,
+  Plane,
+  Plus,
+  TrainFront,
+} from 'lucide-react';
+import * as React from 'react';
+import { TRAVEL_MODE_META } from '@/lib/format';
+import type { TravelMode } from '@/lib/types';
+
+export function TravelModeIcon({
+  mode,
+  className = 'h-3.5 w-3.5',
+}: {
+  mode: TravelMode;
+  className?: string;
+}) {
+  switch (mode) {
+    case 'car':
+      return <Car className={className} />;
+    case 'bus':
+      return <Bus className={className} />;
+    case 'train':
+      return <TrainFront className={className} />;
+    case 'flight':
+      return <Plane className={className} />;
+    case 'bike':
+      return <Bike className={className} />;
+    case 'walking':
+      return <Footprints className={className} />;
+  }
+}
+
+interface TravelModeConnectorProps {
+  mode: TravelMode;
+  disabled?: boolean;
+  onChangeMode: (nextMode: TravelMode) => void;
+  onInsertStopBetween: () => void;
+}
+
+export function TravelModeConnector({
+  mode,
+  disabled,
+  onChangeMode,
+  onInsertStopBetween,
+}: TravelModeConnectorProps) {
+  const meta = TRAVEL_MODE_META[mode] ?? TRAVEL_MODE_META.car;
+
+  return (
+    <div className="relative flex items-center gap-2 py-2 pl-5">
+      {/* Vertical dotted/colored connector */}
+      <div
+        className="absolute bottom-0 left-[19px] top-0 w-0.5"
+        style={{ backgroundColor: meta.color, opacity: 0.45 }}
+      />
+
+      <div className="relative z-10 ml-4 flex flex-wrap items-center gap-2">
+        <div
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-2xs ${meta.badgeClass}`}
+        >
+          <TravelModeIcon mode={mode} className="h-3.5 w-3.5" />
+          <select
+            aria-label="Travel mode for this leg"
+            disabled={disabled}
+            value={mode}
+            onChange={(e) => onChangeMode(e.target.value as TravelMode)}
+            className="bg-transparent pr-1 text-xs font-semibold focus:outline-none disabled:cursor-not-allowed cursor-pointer"
+          >
+            {(Object.keys(TRAVEL_MODE_META) as TravelMode[]).map((m) => (
+              <option key={m} value={m} className="text-slate-900">
+                {TRAVEL_MODE_META[m].label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {!disabled && (
+          <button
+            type="button"
+            onClick={onInsertStopBetween}
+            className="inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:border-teal-500 hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
+          >
+            <Plus className="h-3 w-3" />
+            Insert Stop Here
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
