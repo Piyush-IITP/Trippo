@@ -7,20 +7,13 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          'border-neutral-200 bg-neutral-100 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100',
-        secondary:
-          'border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300',
-        success:
-          'border-emerald-200/80 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
-        warning:
-          'border-amber-200/80 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
-        danger:
-          'border-rose-200/80 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
-        accent:
-          'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950',
-        indigo:
-          'border-neutral-300 bg-neutral-900 text-white dark:border-neutral-700 dark:bg-neutral-100 dark:text-neutral-950',
+        default: 'border-white/20 bg-white/10 text-white',
+        secondary: 'border-white/15 bg-white/[0.06] text-white/75',
+        success: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300',
+        warning: 'border-amber-400/35 bg-amber-500/15 text-amber-200',
+        danger: 'border-rose-400/35 bg-rose-500/15 text-rose-300',
+        accent: 'border-white/40 bg-white text-neutral-950 font-semibold',
+        indigo: 'border-sky-400/35 bg-sky-500/15 text-sky-200',
       },
     },
     defaultVariants: {

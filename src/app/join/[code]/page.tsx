@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import * as React from 'react';
 import { toast } from 'sonner';
-import { Navbar } from '@/components/Navbar';
+import { ScenicShell } from '@/components/ScenicShell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -89,28 +89,24 @@ export default function JoinTripPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar />
-      <main className="mx-auto max-w-md px-4 py-10">
+    <ScenicShell showFooter>
+      <main className="mx-auto w-full max-w-md flex-1 px-4 py-10">
         {loading ? (
-          <Skeleton className="h-80 w-full rounded-2xl" />
+          <Skeleton className="h-80 w-full" />
         ) : !trip ? (
           <Card>
             <CardHeader>
               <CardTitle>Trip Not Found</CardTitle>
               <CardDescription>
                 We couldn&apos;t find a trip with invite code{' '}
-                <span className="font-mono font-bold text-slate-900">
-                  {code}
-                </span>
-                .
+                <span className="font-mono font-bold text-white">{code}</span>.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-white/60">
                 If someone shared a local sandbox trip from another device, note
                 that cross-device invites require Supabase configuration. Try{' '}
-                <code className="font-mono font-semibold text-teal-700">
+                <code className="font-mono font-semibold text-emerald-300">
                   RAJASTHAN6
                 </code>{' '}
                 for the built-in interactive demo!
@@ -130,36 +126,42 @@ export default function JoinTripPage() {
             </CardContent>
           </Card>
         ) : (
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between gap-2">
-                <Badge variant="default" className="font-mono">
-                  {trip.join_code}
-                </Badge>
-                <Badge
-                  variant={trip.status === 'closed' ? 'secondary' : 'success'}
-                >
-                  {trip.status}
-                </Badge>
+          <div className="relative overflow-hidden border-y border-white/15 bg-black/45 p-6 text-white backdrop-blur-2xl sm:p-8">
+            <div
+              aria-hidden="true"
+              className="rotating-border-light pointer-events-none absolute inset-0"
+            />
+            <div className="relative z-10 space-y-5">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <Badge variant="default" className="font-mono">
+                    {trip.join_code}
+                  </Badge>
+                  <Badge
+                    variant={trip.status === 'closed' ? 'secondary' : 'success'}
+                  >
+                    {trip.status}
+                  </Badge>
+                </div>
+                <h1 className="mt-3 text-xl font-extrabold text-white">
+                  {trip.name}
+                </h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-white/70">
+                  <span className="inline-flex items-center gap-1 font-medium text-white/85">
+                    <MapPin className="h-3.5 w-3.5 text-emerald-300" />
+                    {trip.origin} → {trip.destination}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5 text-white/50" />
+                    {formatDateShort(trip.start_date)} –{' '}
+                    {formatDateShort(trip.end_date)}
+                  </span>
+                </div>
               </div>
-              <CardTitle className="mt-2 text-xl">{trip.name}</CardTitle>
-              <CardDescription className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                <span className="inline-flex items-center gap-1 font-medium text-slate-700">
-                  <MapPin className="h-3.5 w-3.5 text-teal-700" />
-                  {trip.origin} → {trip.destination}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5" />
-                  {formatDateShort(trip.start_date)} –{' '}
-                  {formatDateShort(trip.end_date)}
-                </span>
-              </CardDescription>
-            </CardHeader>
 
-            <CardContent>
               <form onSubmit={handleJoin} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/70">
                     Your Name *
                   </label>
                   <Input
@@ -171,7 +173,7 @@ export default function JoinTripPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/70">
                     UPI ID (Optional, for getting paid back)
                   </label>
                   <Input
@@ -182,7 +184,7 @@ export default function JoinTripPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/70">
                     Email (Optional)
                   </label>
                   <Input
@@ -193,9 +195,9 @@ export default function JoinTripPage() {
                   />
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <label className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                    <Clock className="h-3.5 w-3.5 text-teal-700" />
+                <div className="border-l-2 border-emerald-400/75 pl-3.5 py-1">
+                  <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
+                    <Clock className="h-3.5 w-3.5 text-emerald-300" />
                     Join Timestamp (Defaults to Now)
                   </label>
                   <Input
@@ -203,7 +205,7 @@ export default function JoinTripPage() {
                     value={customJoinTime}
                     onChange={(e) => setCustomJoinTime(e.target.value)}
                   />
-                  <p className="mt-1.5 text-[11px] text-slate-500">
+                  <p className="mt-1.5 text-[11px] text-white/55">
                     Trippo automatically excludes you from expenses dated
                     before your join time.
                   </p>
@@ -215,10 +217,10 @@ export default function JoinTripPage() {
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </form>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
       </main>
-    </div>
+    </ScenicShell>
   );
 }

@@ -2,19 +2,48 @@
 
 import { Compass } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import * as React from 'react';
 import { Modal } from './ui/dialog';
 
 export function Footer() {
+  const pathname = usePathname();
+  const isLanding = pathname === '/';
   const [legalModal, setLegalModal] = React.useState<
     'privacy' | 'terms' | null
   >(null);
 
+  React.useEffect(() => {
+    function openFromEvent(e: Event) {
+      const detail = (e as CustomEvent<'privacy' | 'terms'>).detail;
+      if (detail === 'privacy' || detail === 'terms') {
+        setLegalModal(detail);
+      }
+    }
+
+    function syncHash() {
+      if (window.location.hash === '#terms') {
+        setLegalModal('terms');
+      } else if (window.location.hash === '#privacy') {
+        setLegalModal('privacy');
+      }
+    }
+
+    syncHash();
+    window.addEventListener('trippo-open-legal', openFromEvent);
+    window.addEventListener('hashchange', syncHash);
+    return () => {
+      window.removeEventListener('trippo-open-legal', openFromEvent);
+      window.removeEventListener('hashchange', syncHash);
+    };
+  }, []);
+
   return (
     <>
       <footer className="relative z-10 border-t border-white/15 bg-black/55 text-white backdrop-blur-2xl">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:py-12">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+        {isLanding ? (
+          <div className="mx-auto max-w-6xl px-4 py-10 sm:py-12">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
             {/* Brand & Mission */}
             <div className="space-y-3 md:col-span-5">
               <Link
@@ -127,13 +156,18 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/15 pt-6 text-xs text-white/60 sm:flex-row sm:items-center">
-            <p>© {new Date().getFullYear()} Trippo. All rights reserved.</p>
-            <p className="font-mono text-[11px]">
-              Deterministic Minor-Unit Math · Real-Time Collaborative Sync
-            </p>
+            <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/15 pt-6 text-xs text-white/60 sm:flex-row sm:items-center">
+              <p>© {new Date().getFullYear()} Trippo. All rights reserved.</p>
+              <p className="font-mono text-[11px]">
+                Deterministic Minor-Unit Math · Real-Time Collaborative Sync
+              </p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 text-xs text-white/60">
+            <p>© {new Date().getFullYear()} Trippo. All rights reserved.</p>
+          </div>
+        )}
       </footer>
 
       <Modal
@@ -146,7 +180,7 @@ export function Footer() {
         }
       >
         {legalModal === 'privacy' ? (
-          <div className="space-y-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+          <div className="space-y-3 text-xs leading-relaxed text-white/75">
             <p>
               Trippo stores only the trip details, route stops, expenses, and
               profile/UPI payout information you explicitly provide to coordinate
@@ -160,7 +194,7 @@ export function Footer() {
             </p>
           </div>
         ) : (
-          <div className="space-y-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+          <div className="space-y-3 text-xs leading-relaxed text-white/75">
             <p>
               Trippo provides deterministic minor-unit split calculations and
               debt-simplification plans to help friend groups settle shared trip

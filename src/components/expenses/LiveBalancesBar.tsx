@@ -21,13 +21,13 @@ export function LiveBalancesBar({
   const balances = calculateMemberBalances(members, expenses);
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs">
-      <div className="mb-2 flex items-center justify-between px-0.5">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+    <div className="border-y border-white/15 bg-black/40 p-4 backdrop-blur-xl">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/65">
           Live Net Balances
         </span>
-        <span className="text-[11px] text-slate-500">
-          Green = owed to member · Rose = member owes
+        <span className="text-[11px] text-white/50">
+          Emerald = owed to member · Rose = member owes
         </span>
       </div>
 
@@ -40,37 +40,37 @@ export function LiveBalancesBar({
           return (
             <div
               key={b.memberId}
-              className={`min-w-[148px] shrink-0 rounded-xl border px-3 py-2 transition-colors ${
-                isSelf ? 'ring-2 ring-teal-600/25' : ''
+              className={`min-w-[152px] shrink-0 border px-3.5 py-2.5 transition-colors ${
+                isSelf ? 'ring-1 ring-white/50' : ''
               } ${
                 isPositive
-                  ? 'border-emerald-200 bg-emerald-50/70'
+                  ? 'border-emerald-400/35 bg-emerald-500/10'
                   : isNegative
-                  ? 'border-rose-200 bg-rose-50/70'
-                  : 'border-slate-200 bg-slate-50'
+                  ? 'border-rose-400/35 bg-rose-500/10'
+                  : 'border-white/15 bg-white/[0.04]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-xs font-bold text-slate-800">
+                <span className="truncate text-xs font-bold text-white">
                   {b.displayName}
                   {isSelf ? ' (You)' : ''}
                 </span>
                 {isPositive ? (
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
                 ) : isNegative ? (
-                  <ArrowDownRight className="h-3.5 w-3.5 shrink-0 text-rose-600" />
+                  <ArrowDownRight className="h-3.5 w-3.5 shrink-0 text-rose-300" />
                 ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-white/40" />
                 )}
               </div>
 
               <div
                 className={`mt-1 font-mono text-sm font-extrabold tabular-nums ${
                   isPositive
-                    ? 'text-emerald-700'
+                    ? 'text-emerald-300'
                     : isNegative
-                    ? 'text-rose-700'
-                    : 'text-slate-600'
+                    ? 'text-rose-300'
+                    : 'text-white/75'
                 }`}
               >
                 {formatMoney(b.netMinor, trip.base_currency, {
@@ -79,8 +79,11 @@ export function LiveBalancesBar({
                 })}
               </div>
 
-              <div className="mt-0.5 text-[10px] text-slate-500 tabular-nums">
-                Paid {formatMoney(b.paidMinor, trip.base_currency, { compactDecimals: true })}
+              <div className="mt-0.5 text-[10px] text-white/55 tabular-nums">
+                Paid{' '}
+                {formatMoney(b.paidMinor, trip.base_currency, {
+                  compactDecimals: true,
+                })}
               </div>
             </div>
           );

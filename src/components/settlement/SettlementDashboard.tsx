@@ -94,23 +94,32 @@ export function SettlementDashboard({
     Consumed: Number((b.consumedMinor / 100).toFixed(2)),
   }));
 
+  const chartTooltipStyle = {
+    backgroundColor: 'rgba(10, 12, 16, 0.94)',
+    borderColor: 'rgba(255,255,255,0.18)',
+    borderRadius: '10px',
+    color: '#ffffff',
+    fontSize: '12px',
+  };
+
   return (
     <div className="space-y-6">
       {/* Header + Export Actions */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between print-shadow-none">
+      <div className="flex flex-col gap-3 border-y border-white/15 bg-black/45 p-4 backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between print:border-slate-200 print:bg-white print:text-slate-900 print-shadow-none">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-extrabold text-slate-900">
-              End-of-Trip Analytics & Settlement
+            <h3 className="text-lg font-extrabold text-white print:text-slate-900">
+              End-of-Trip Analytics &amp; Settlement
             </h3>
             <Badge
-              variant={trip.status === 'closed' ? 'success' : 'accent'}
+              variant={trip.status === 'closed' ? 'success' : 'indigo'}
             >
               {trip.status === 'closed' ? 'Trip Closed' : 'Live Preview'}
             </Badge>
           </div>
-          <p className="text-xs text-slate-500">
-            Minimized settlement plan eliminates circular & redundant transfers.
+          <p className="text-xs text-white/60 print:text-slate-500">
+            Minimized settlement plan eliminates circular &amp; redundant
+            transfers.
           </p>
         </div>
 
@@ -126,14 +135,14 @@ export function SettlementDashboard({
       {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard
-          icon={<Wallet className="h-4 w-4 text-teal-700" />}
+          icon={<Wallet className="h-4 w-4 text-emerald-300" />}
           label="Total Trip Cost"
           value={formatMoney(analytics.totalMinor, trip.base_currency, {
             compactDecimals: true,
           })}
         />
         <KpiCard
-          icon={<Users className="h-4 w-4 text-indigo-600" />}
+          icon={<Users className="h-4 w-4 text-sky-300" />}
           label="Avg Per Member"
           value={formatMoney(
             analytics.perPersonAverageMinor,
@@ -142,12 +151,12 @@ export function SettlementDashboard({
           )}
         />
         <KpiCard
-          icon={<ReceiptText className="h-4 w-4 text-orange-600" />}
+          icon={<ReceiptText className="h-4 w-4 text-amber-300" />}
           label="Total Expenses"
           value={String(analytics.expenseCount)}
         />
         <KpiCard
-          icon={<GitMerge className="h-4 w-4 text-emerald-700" />}
+          icon={<GitMerge className="h-4 w-4 text-emerald-300" />}
           label="Minimised Transfers"
           value={`${analytics.settlements.length} transfer${
             analytics.settlements.length === 1 ? '' : 's'
@@ -164,7 +173,7 @@ export function SettlementDashboard({
       <Card className="print-break-inside-avoid print-shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <GitMerge className="h-5 w-5 text-teal-700" />
+            <GitMerge className="h-5 w-5 text-emerald-300" />
             Minimised Settlement Plan
           </CardTitle>
           <CardDescription>
@@ -174,14 +183,14 @@ export function SettlementDashboard({
         </CardHeader>
         <CardContent>
           {analytics.settlements.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50/70 py-10 text-center">
-              <CheckCircle2 className="mb-2 h-8 w-8 text-emerald-600" />
-              <p className="text-sm font-bold text-emerald-900">
+            <div className="flex flex-col items-center justify-center border border-emerald-400/35 bg-emerald-500/10 py-10 text-center">
+              <CheckCircle2 className="mb-2 h-8 w-8 text-emerald-300" />
+              <p className="text-sm font-bold text-emerald-200">
                 All Settled! Zero transfers needed.
               </p>
-              <p className="mt-1 text-xs text-emerald-700">
-                Everyone&apos;s paid amounts equal their consumed shares (circular
-                debts resolved to 0).
+              <p className="mt-1 text-xs text-emerald-200/75">
+                Everyone&apos;s paid amounts equal their consumed shares
+                (circular debts resolved to 0).
               </p>
             </div>
           ) : (
@@ -193,27 +202,27 @@ export function SettlementDashboard({
                 return (
                   <div
                     key={`${s.fromMemberId}-${s.toMemberId}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
+                    className="flex flex-wrap items-center justify-between gap-3 border border-white/15 bg-white/[0.04] p-4 transition-colors hover:border-white/30 print:border-slate-200 print:bg-slate-50"
                   >
                     <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900">
-                        <span className="rounded-lg bg-rose-100 px-2 py-0.5 text-rose-800">
+                      <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-white print:text-slate-900">
+                        <span className="border border-rose-400/35 bg-rose-500/15 px-2 py-0.5 text-rose-200 print:bg-rose-100 print:text-rose-800">
                           {fromMember?.display_name ?? 'Member'}
                         </span>
-                        <ArrowRight className="h-4 w-4 text-slate-400" />
-                        <span className="rounded-lg bg-emerald-100 px-2 py-0.5 text-emerald-800">
+                        <ArrowRight className="h-4 w-4 text-white/45" />
+                        <span className="border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-emerald-200 print:bg-emerald-100 print:text-emerald-800">
                           {toMember?.display_name ?? 'Member'}
                         </span>
                       </div>
                       {toMember?.upi_id && (
-                        <div className="font-mono text-[11px] text-slate-500">
+                        <div className="font-mono text-[11px] text-white/55 print:text-slate-500">
                           UPI: {toMember.upi_id}
                         </div>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-lg font-extrabold text-slate-900 tabular-nums">
+                      <span className="font-mono text-lg font-extrabold text-white tabular-nums print:text-slate-900">
                         {formatMoney(s.amountMinor, trip.base_currency)}
                       </span>
                       <Button
@@ -263,11 +272,18 @@ export function SettlementDashboard({
                       ))}
                     </Pie>
                     <Tooltip
+                      contentStyle={chartTooltipStyle}
+                      itemStyle={{ color: '#fff' }}
                       formatter={(val) =>
                         `${currencySymbol}${Number(val).toLocaleString('en-IN')}`
                       }
                     />
-                    <Legend />
+                    <Legend
+                      wrapperStyle={{
+                        color: 'rgba(255,255,255,0.75)',
+                        fontSize: '12px',
+                      }}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -278,7 +294,7 @@ export function SettlementDashboard({
           <Card className="print-break-inside-avoid print-shadow-none">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-teal-700" />
+                <TrendingUp className="h-4 w-4 text-emerald-300" />
                 Day-Wise Spending Trend
               </CardTitle>
               <CardDescription>
@@ -289,10 +305,23 @@ export function SettlementDashboard({
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={dailyChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="dateLabel" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(255,255,255,0.1)"
+                    />
+                    <XAxis
+                      dataKey="dateLabel"
+                      tick={{ fontSize: 12, fill: 'rgba(255,255,255,0.65)' }}
+                      stroke="rgba(255,255,255,0.15)"
+                    />
+                    <YAxis
+                      tick={{ fontSize: 12, fill: 'rgba(255,255,255,0.65)' }}
+                      stroke="rgba(255,255,255,0.15)"
+                    />
                     <Tooltip
+                      contentStyle={chartTooltipStyle}
+                      itemStyle={{ color: '#fff' }}
+                      labelStyle={{ color: 'rgba(255,255,255,0.7)' }}
                       formatter={(val) =>
                         `${currencySymbol}${Number(val).toLocaleString('en-IN')}`
                       }
@@ -300,7 +329,7 @@ export function SettlementDashboard({
                     <Bar
                       dataKey="amount"
                       name="Daily Spend"
-                      fill="#0f766e"
+                      fill="#34d399"
                       radius={[8, 8, 0, 0]}
                     />
                   </BarChart>
@@ -322,23 +351,41 @@ export function SettlementDashboard({
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={paidVsConsumedData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(255,255,255,0.1)"
+                    />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 12, fill: 'rgba(255,255,255,0.65)' }}
+                      stroke="rgba(255,255,255,0.15)"
+                    />
+                    <YAxis
+                      tick={{ fontSize: 12, fill: 'rgba(255,255,255,0.65)' }}
+                      stroke="rgba(255,255,255,0.15)"
+                    />
                     <Tooltip
+                      contentStyle={chartTooltipStyle}
+                      itemStyle={{ color: '#fff' }}
+                      labelStyle={{ color: 'rgba(255,255,255,0.7)' }}
                       formatter={(val) =>
                         `${currencySymbol}${Number(val).toLocaleString('en-IN')}`
                       }
                     />
-                    <Legend />
+                    <Legend
+                      wrapperStyle={{
+                        color: 'rgba(255,255,255,0.75)',
+                        fontSize: '12px',
+                      }}
+                    />
                     <Bar
                       dataKey="Paid"
-                      fill="#0f766e"
+                      fill="#34d399"
                       radius={[6, 6, 0, 0]}
                     />
                     <Bar
                       dataKey="Consumed"
-                      fill="#f97316"
+                      fill="#fb923c"
                       radius={[6, 6, 0, 0]}
                     />
                   </BarChart>
@@ -358,7 +405,7 @@ export function SettlementDashboard({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr className="border-b border-white/15 text-xs uppercase text-white/55 print:border-slate-200 print:text-slate-500">
                   <th className="py-2 pr-4 font-semibold">Member</th>
                   <th className="py-2 px-3 text-right font-semibold">Paid</th>
                   <th className="py-2 px-3 text-right font-semibold">
@@ -369,25 +416,25 @@ export function SettlementDashboard({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 tabular-nums">
+              <tbody className="divide-y divide-white/10 tabular-nums print:divide-slate-100">
                 {analytics.balances.map((b) => (
                   <tr key={b.memberId}>
-                    <td className="py-2.5 pr-4 font-semibold text-slate-900">
+                    <td className="py-2.5 pr-4 font-semibold text-white print:text-slate-900">
                       {b.displayName}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-700">
+                    <td className="py-2.5 px-3 text-right font-mono text-white/75 print:text-slate-700">
                       {formatMoney(b.paidMinor, trip.base_currency)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-700">
+                    <td className="py-2.5 px-3 text-right font-mono text-white/75 print:text-slate-700">
                       {formatMoney(b.consumedMinor, trip.base_currency)}
                     </td>
                     <td
                       className={`py-2.5 pl-3 text-right font-mono font-bold ${
                         b.netMinor > 0
-                          ? 'text-emerald-700'
+                          ? 'text-emerald-300 print:text-emerald-700'
                           : b.netMinor < 0
-                          ? 'text-rose-600'
-                          : 'text-slate-600'
+                          ? 'text-rose-300 print:text-rose-600'
+                          : 'text-white/60 print:text-slate-600'
                       }`}
                     >
                       {formatMoney(b.netMinor, trip.base_currency, {
@@ -439,15 +486,15 @@ function KpiCard({
   return (
     <Card className="print-shadow-none">
       <CardContent className="p-4">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/60 print:text-slate-500">
           {icon}
           <span>{label}</span>
         </div>
-        <div className="mt-1.5 font-mono text-lg font-extrabold text-slate-900 sm:text-xl tabular-nums">
+        <div className="mt-1.5 font-mono text-lg font-extrabold text-white sm:text-xl tabular-nums print:text-slate-900">
           {value}
         </div>
         {sublabel && (
-          <div className="mt-1 text-[11px] font-medium text-emerald-700">
+          <div className="mt-1 text-[11px] font-medium text-emerald-300 print:text-emerald-700">
             {sublabel}
           </div>
         )}

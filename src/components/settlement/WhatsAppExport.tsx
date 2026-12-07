@@ -47,14 +47,14 @@ export function WhatsAppExport({
     <div className="no-print flex flex-wrap gap-2">
       <Button variant="outline" size="sm" onClick={handleCopySummary}>
         {copied ? (
-          <Check className="h-4 w-4 text-emerald-600" />
+          <Check className="h-4 w-4 text-emerald-300" />
         ) : (
-          <MessageSquareShare className="h-4 w-4 text-emerald-600" />
+          <MessageSquareShare className="h-4 w-4 text-emerald-300" />
         )}
         {copied ? 'Copied Summary!' : 'Copy for WhatsApp'}
       </Button>
       <Button variant="outline" size="sm" onClick={() => window.print()}>
-        <Printer className="h-4 w-4 text-slate-600" />
+        <Printer className="h-4 w-4 text-white/75" />
         Print / Save PDF
       </Button>
       <Button

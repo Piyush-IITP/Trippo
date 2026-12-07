@@ -83,12 +83,12 @@ export function ExpenseList({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-y border-white/15 bg-black/45 p-4 backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-base font-bold text-slate-900">
+          <h3 className="text-base font-bold text-white">
             Trip Expenses ({expenses.length})
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-white/60">
             Upfront fixed costs, equal splits, and exact custom splits.
           </p>
         </div>
@@ -104,7 +104,7 @@ export function ExpenseList({
       {/* Filters */}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
         <div className="relative sm:col-span-5">
-          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-white/45" />
           <Input
             placeholder="Search expense or payer..."
             value={search}
@@ -127,29 +127,29 @@ export function ExpenseList({
             ))}
           </Select>
         </div>
-        <label className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 sm:col-span-3 cursor-pointer">
+        <label className="flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white/85 sm:col-span-3 cursor-pointer">
           <input
             type="checkbox"
             checked={fixedOnly}
             onChange={(e) => setFixedOnly(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-teal-700"
+            className="h-4 w-4 rounded border-white/30 accent-emerald-400"
           />
           Fixed Costs Only
         </label>
       </div>
 
       {filtered.length === 0 ? (
-        <Card className="border-dashed">
+        <Card className="border-dashed border-white/20">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white">
               <Receipt className="h-5 w-5" />
             </div>
-            <p className="text-sm font-bold text-slate-800">
+            <p className="text-sm font-bold text-white">
               {expenses.length === 0
                 ? 'No expenses recorded yet'
                 : 'No expenses match your filter'}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-white/60">
               Add shared hotels, meals, cabs, or activities in 2 taps.
             </p>
             {!isClosed && expenses.length === 0 && (
@@ -169,13 +169,13 @@ export function ExpenseList({
             return (
               <Card
                 key={exp.id}
-                className="transition-colors hover:border-slate-300"
+                className="transition-colors hover:border-white/35"
               >
                 <CardContent className="p-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <h4 className="text-sm font-bold text-slate-900 sm:text-base">
+                        <h4 className="text-sm font-bold text-white sm:text-base">
                           {exp.title}
                         </h4>
                         <span
@@ -197,10 +197,10 @@ export function ExpenseList({
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/60">
                         <span>
                           Paid by{' '}
-                          <span className="font-bold text-slate-800">
+                          <span className="font-bold text-white">
                             {payer?.display_name ?? 'Member'}
                           </span>
                         </span>
@@ -218,10 +218,10 @@ export function ExpenseList({
                             return (
                               <span
                                 key={s.id}
-                                className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 tabular-nums"
+                                className="inline-flex items-center gap-1 border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[11px] font-medium text-white/85 tabular-nums"
                               >
                                 {participant?.display_name ?? 'Member'}:{' '}
-                                <span className="font-mono font-semibold">
+                                <span className="font-mono font-semibold text-white">
                                   {formatMoney(
                                     s.share_minor,
                                     trip.base_currency,
@@ -235,7 +235,7 @@ export function ExpenseList({
                     </div>
 
                     <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
-                      <div className="font-mono text-lg font-extrabold text-slate-900 tabular-nums">
+                      <div className="font-mono text-lg font-extrabold text-white tabular-nums">
                         {formatMoney(exp.amount_minor, trip.base_currency)}
                       </div>
 
@@ -255,7 +255,7 @@ export function ExpenseList({
                             variant="ghost"
                             onClick={() => handleDelete(exp)}
                             aria-label={`Delete ${exp.title}`}
-                            className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                            className="text-rose-300 hover:bg-rose-500/20 hover:text-rose-200"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>

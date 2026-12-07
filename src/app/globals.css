@@ -25,7 +25,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Global Dark Theme surface and contrast rules across all routes */
@@ -297,12 +297,64 @@ html.dark textarea {
   }
 }
 
+@keyframes beamSweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(300%);
+    opacity: 0;
+  }
+}
+
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes borderSpin {
+  to {
+    --border-angle: 360deg;
+  }
+}
+
+.rotating-border-light {
+  --border-angle: 0deg;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--border-angle),
+    rgba(255, 255, 255, 0.08) 0deg,
+    rgba(255, 255, 255, 0.08) 250deg,
+    rgba(167, 243, 208, 0.45) 305deg,
+    rgba(255, 255, 255, 0.7) 335deg,
+    rgba(255, 255, 255, 0.08) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: borderSpin 8s linear infinite;
+}
+
 .animate-letter-reveal {
   animation: letterReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-loader-bar {
   animation: loaderBar 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-beam-sweep {
+  animation: beamSweep 4.8s ease-in-out infinite;
 }
 
 .btn-tactile {
@@ -329,6 +381,28 @@ html.dark textarea {
   transform: translateX(120%);
 }
 
+@media (pointer: fine) {
+  html.trippo-cursor-active,
+  html.trippo-cursor-active body,
+  html.trippo-cursor-active a,
+  html.trippo-cursor-active button,
+  html.trippo-cursor-active [role="button"],
+  html.trippo-cursor-active label[for] {
+    cursor: none !important;
+  }
+
+  html.trippo-cursor-active input,
+  html.trippo-cursor-active textarea,
+  html.trippo-cursor-active select,
+  html.trippo-cursor-active [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  html.trippo-cursor-active .leaflet-container {
+    cursor: grab !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-kenburns,
   .animate-mist-drift,
@@ -338,7 +412,9 @@ html.dark textarea {
   .animate-modal-pop,
   .animate-tab-fade,
   .animate-letter-reveal,
-  .animate-loader-bar {
+  .animate-loader-bar,
+  .animate-beam-sweep,
+  .rotating-border-light {
     animation: none !important;
   }
   .btn-tactile::after {

@@ -3,7 +3,6 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  Check,
   Compass,
   MapPin,
   Plus,
@@ -15,8 +14,10 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { CreateTripModal } from '@/components/CreateTripModal';
 import { Footer } from '@/components/Footer';
+import { JourneyBackground } from '@/components/JourneyBackground';
 import { Navbar } from '@/components/Navbar';
 import { HeroScrollVanish, ScrollReveal } from '@/components/ScrollReveal';
+import { WhyTrippoSection } from '@/components/WhyTrippoSection';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDateShort } from '@/lib/format';
@@ -28,15 +29,6 @@ import {
   subscribeAuth,
 } from '@/lib/trip-store';
 import type { AppProfile, Trip } from '@/lib/types';
-
-const EXTRA_CAPABILITIES = [
-  'Interactive multi-modal route map (Cab, Train, Flight, Bus, Bike, Walking)',
-  'Mid-route stop insertion & drag-and-drop leg reordering',
-  'Auto-exclude late joiners & early leavers with Admin override control',
-  'Exact paise/cent integer splitting — zero rounding drift',
-  'Minimum-transfer debt simplification canceling circular debts',
-  'Personal UPI QR upload, bank payout details, WhatsApp summary & PDF report',
-];
 
 export default function LandingPage() {
   const router = useRouter();
@@ -94,9 +86,9 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-neutral-950 text-white">
-      {/* Full-Page Animated Scenic Background + Matched Twilight & Sunset Shades */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip bg-neutral-950 text-white">
+      {/* Full-Page Animated Scenic Background + Curvy Bus Route Motion */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/hero-roadtrip.jpg"
@@ -107,12 +99,13 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-neutral-950/55 to-neutral-950/92" />
         <div className="animate-ambient-drift absolute -right-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-amber-500/15 blur-3xl" />
         <div className="animate-ambient-drift absolute -left-24 bottom-1/4 h-[26rem] w-[26rem] rounded-full bg-sky-500/10 blur-3xl" />
+        <JourneyBackground />
       </div>
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar variant="overlay" />
 
-        <main className="mx-auto w-full max-w-6xl flex-1 space-y-20 px-4 pb-24 pt-6 sm:pt-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 space-y-14 px-4 pb-16 pt-4 sm:space-y-20 sm:pb-24 sm:pt-10">
           {/* Hero Section with Scroll Vanish-Out */}
           <HeroScrollVanish>
             {authChecked && !profile ? (
@@ -300,7 +293,7 @@ export default function LandingPage() {
 
           {/* Frosted Route Highlights */}
           <ScrollReveal delayMs={60}>
-            <section className="space-y-4">
+            <section id="routes" className="scroll-mt-24 space-y-4">
               <div className="flex flex-wrap items-end justify-between gap-2 border-b border-white/15 pb-3">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-widest text-white/60">
@@ -422,54 +415,11 @@ export default function LandingPage() {
             </section>
           </ScrollReveal>
 
-          {/* Why Trippo? + And More */}
+          {/* Why Trippo? + Interactive Route-to-Split Showcase */}
           <ScrollReveal delayMs={90}>
-            <section className="rounded-3xl border border-white/20 bg-black/45 p-7 backdrop-blur-2xl sm:p-10">
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-                <div className="space-y-4 lg:col-span-6">
-                  <p className="font-mono text-xs font-bold uppercase tracking-widest text-amber-300/90">
-                    Why Trippo?
-                  </p>
-                  <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                    Built for real group trips — not spreadsheets.
-                  </h2>
-                  <p className="text-sm leading-relaxed text-white/80 sm:text-base">
-                    Ordinary expense apps assume everyone stays from Day 1 to
-                    the last day, and route notes live in scattered chats. On
-                    real group trips, someone inserts a detour mid-way, one
-                    friend joins on Day 4, another leaves early, and splitting
-                    bills unevenly leaves awkward circular debts.
-                  </p>
-                  <p className="text-sm leading-relaxed text-white/80 sm:text-base">
-                    <strong className="text-white">Trippo</strong> connects your
-                    multi-stop route timeline directly to deterministic minor-unit
-                    expense math—so late joiners are excluded automatically,
-                    every single rupee rounds fairly down to the paise, and the
-                    end-of-trip settlement cuts transfers down to the bare
-                    minimum.
-                  </p>
-                </div>
-
-                <div className="space-y-4 border-t border-white/15 pt-6 lg:col-span-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                  <p className="font-mono text-xs font-bold uppercase tracking-widest text-white/60">
-                    And More Included
-                  </p>
-                  <ul className="space-y-3">
-                    {EXTRA_CAPABILITIES.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-3 text-sm text-white/85"
-                      >
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
-                          <Check className="h-3 w-3" />
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </section>
+            <div id="why-trippo" className="scroll-mt-24">
+              <WhyTrippoSection />
+            </div>
           </ScrollReveal>
         </main>
 

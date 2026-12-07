@@ -83,7 +83,7 @@ export function TravelModeConnector({
           <button
             type="button"
             onClick={onInsertStopBetween}
-            className="inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:border-teal-500 hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-dashed border-white/25 bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white/75 transition-colors hover:border-emerald-400/70 hover:bg-white/10 hover:text-emerald-200 cursor-pointer"
           >
             <Plus className="h-3 w-3" />
             Insert Stop Here

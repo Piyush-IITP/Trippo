@@ -82,13 +82,13 @@ export function UpiQrModal({
       description="Scan with GPay, PhonePe, Paytm, or BHIM—or tap Pay via UPI on mobile."
     >
       <div className="space-y-4">
-        <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+        <div className="flex items-center justify-between border border-white/15 bg-white/[0.04] p-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
             <span>{fromMember.display_name}</span>
-            <ArrowRight className="h-4 w-4 text-teal-700" />
+            <ArrowRight className="h-4 w-4 text-emerald-300" />
             <span>{toMember.display_name}</span>
           </div>
-          <div className="font-mono text-xl font-extrabold text-teal-700 tabular-nums">
+          <div className="font-mono text-xl font-extrabold text-emerald-300 tabular-nums">
             {formatMoney(settlement.amountMinor, trip.base_currency)}
           </div>
         </div>
@@ -108,25 +108,28 @@ export function UpiQrModal({
         </form>
 
         {toMember.upi_qr_data ? (
-          <div className="flex flex-col items-center space-y-3 rounded-2xl border border-teal-200 bg-white p-5">
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-800">
+          <div className="flex flex-col items-center space-y-3 border border-white/15 bg-white/[0.04] p-5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
               {toMember.display_name}&apos;s Uploaded Payment QR
             </span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={toMember.upi_qr_data}
-              alt={`${toMember.display_name} UPI QR`}
-              className="h-48 w-48 rounded-xl border border-slate-200 object-contain p-1"
-            />
+            {/* Keep pure white pad strictly behind QR code so mobile cameras scan reliably */}
+            <div className="rounded-xl bg-white p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={toMember.upi_qr_data}
+                alt={`${toMember.display_name} UPI QR`}
+                className="h-44 w-44 object-contain"
+              />
+            </div>
             {toMember.upi_number && (
-              <div className="font-mono text-xs font-semibold text-slate-700">
+              <div className="font-mono text-xs font-semibold text-white/80">
                 UPI Number: {toMember.upi_number}
               </div>
             )}
             {upiUri && (
               <a
                 href={upiUri}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-neutral-950 transition-colors hover:bg-neutral-100"
               >
                 <ExternalLink className="h-4 w-4" />
                 Pay via UPI App
@@ -134,34 +137,36 @@ export function UpiQrModal({
             )}
           </div>
         ) : upiUri ? (
-          <div className="flex flex-col items-center space-y-4 rounded-2xl border border-teal-200 bg-white p-5">
-            <QRCodeSVG value={upiUri} size={184} level="M" />
+          <div className="flex flex-col items-center space-y-4 border border-white/15 bg-white/[0.04] p-5">
+            <div className="rounded-xl bg-white p-3">
+              <QRCodeSVG value={upiUri} size={176} level="M" />
+            </div>
             <div className="text-center">
-              <div className="font-mono text-xs font-semibold text-slate-700">
+              <div className="font-mono text-xs font-semibold text-white">
                 {activeUpi}
               </div>
               {toMember.upi_number && (
-                <div className="mt-0.5 font-mono text-[11px] text-slate-600">
+                <div className="mt-0.5 font-mono text-[11px] text-white/70">
                   UPI Number: {toMember.upi_number}
                 </div>
               )}
-              <div className="mt-0.5 text-[11px] text-slate-500">
+              <div className="mt-0.5 text-[11px] text-white/55">
                 Payee: {toMember.display_name} • Amount:{' '}
                 {formatMoney(settlement.amountMinor, trip.base_currency)}
               </div>
             </div>
             <a
               href={upiUri}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-neutral-950 transition-colors hover:bg-neutral-100"
             >
               <ExternalLink className="h-4 w-4" />
               Pay via UPI App
             </a>
           </div>
         ) : (
-          <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-            <QrCode className="mb-2 h-8 w-8 text-slate-400" />
-            <p className="text-xs font-medium text-slate-600">
+          <div className="flex flex-col items-center border border-dashed border-white/20 bg-white/[0.03] p-6 text-center">
+            <QrCode className="mb-2 h-8 w-8 text-white/40" />
+            <p className="text-xs font-medium text-white/65">
               Enter {toMember.display_name}&apos;s UPI ID above to generate an
               instant payment QR code and deep link.
             </p>

@@ -260,12 +260,12 @@ export function RoutePlanner({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Left: Timeline */}
       <div className="space-y-4 lg:col-span-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-y border-white/15 bg-black/45 p-4 backdrop-blur-2xl">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-white">
               Multi-Stop Route ({orderedStops.length} stops)
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-white/60">
               Drag stops to reorder, insert detours between legs, or switch
               transport modes.
             </p>
@@ -323,11 +323,11 @@ export function RoutePlanner({
       <div className="lg:col-span-6">
         <div className="lg:sticky lg:top-20 space-y-3">
           <div className="flex items-center justify-between px-1">
-            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-800">
-              <MapPin className="h-4 w-4 text-teal-700" />
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white">
+              <MapPin className="h-4 w-4 text-emerald-300" />
               Live Multi-Modal Route Map
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-white/60">
               {orderedStops.filter((s) => s.lat !== null).length}/
               {orderedStops.length} stops mapped
             </span>
@@ -349,7 +349,7 @@ export function RoutePlanner({
       >
         <form onSubmit={handleInsertSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-white/75">
               City / Stop Name *
             </label>
             <Input
@@ -367,7 +367,7 @@ export function RoutePlanner({
             }`}
           >
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Travel Mode ({prevStopName} → New Stop)
               </label>
               <Select
@@ -386,7 +386,7 @@ export function RoutePlanner({
 
             {nextStopName && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-white/75">
                   Next Leg Mode (New Stop → {nextStopName})
                 </label>
                 <Select
@@ -405,7 +405,7 @@ export function RoutePlanner({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Arrival (Optional)
               </label>
               <Input
@@ -415,7 +415,7 @@ export function RoutePlanner({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Departure (Optional)
               </label>
               <Input
@@ -428,7 +428,7 @@ export function RoutePlanner({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Stay (Hours)
               </label>
               <Input
@@ -441,7 +441,7 @@ export function RoutePlanner({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Notes
               </label>
               <Input
@@ -475,7 +475,7 @@ export function RoutePlanner({
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-white/75">
               Stop Name *
             </label>
             <Input
@@ -487,7 +487,7 @@ export function RoutePlanner({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Arrival Date & Time
               </label>
               <Input
@@ -497,7 +497,7 @@ export function RoutePlanner({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Departure Date & Time
               </label>
               <Input
@@ -509,7 +509,7 @@ export function RoutePlanner({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-white/75">
               Duration of Stay (Hours)
             </label>
             <Input
@@ -522,7 +522,7 @@ export function RoutePlanner({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-white/75">
               Notes & Booking Info
             </label>
             <Textarea

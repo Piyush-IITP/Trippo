@@ -65,11 +65,11 @@ export function RouteMapInner({ stops }: { stops: RouteStop[] }) {
 
   if (mappableStops.length === 0) {
     return (
-      <div className="flex h-[320px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 p-6 text-center">
-        <p className="text-sm font-semibold text-slate-700">
+      <div className="flex h-[320px] flex-col items-center justify-center border border-white/15 bg-black/45 p-6 text-center backdrop-blur-xl">
+        <p className="text-sm font-semibold text-white">
           Map Preview Ready
         </p>
-        <p className="mt-1 max-w-xs text-xs text-slate-500">
+        <p className="mt-1 max-w-xs text-xs text-white/60">
           Add recognizable city names (e.g., Delhi, Jaipur, Goa, Mumbai) to plot
           stops and color-coded travel legs automatically.
         </p>
@@ -78,7 +78,7 @@ export function RouteMapInner({ stops }: { stops: RouteStop[] }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-xs">
+    <div className="overflow-hidden border border-white/20 bg-black/45 shadow-lg">
       <div className="h-[320px] w-full sm:h-[380px]">
         <MapContainer
           center={defaultCenter}

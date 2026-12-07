@@ -361,9 +361,9 @@ export function AddExpenseModal({
       <div className="space-y-4">
         {/* Natural Language Quick-Add */}
         {!editingExpense && (
-          <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-3">
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-teal-900">
-              <Sparkles className="h-3.5 w-3.5 text-orange-600" />
+          <div className="border-l-2 border-emerald-400/80 bg-white/[0.04] p-3">
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
               Quick-Add Sentence (Optional)
             </label>
             <div className="flex gap-2">
@@ -377,7 +377,6 @@ export function AddExpenseModal({
                     void handleParseNaturalLanguage();
                   }
                 }}
-                className="bg-white"
               />
               <Button
                 type="button"
@@ -385,7 +384,7 @@ export function AddExpenseModal({
                 onClick={() => handleParseNaturalLanguage()}
                 disabled={parsingNl || !nlInput.trim()}
               >
-                <Wand2 className="h-4 w-4 text-teal-700" />
+                <Wand2 className="h-4 w-4 text-emerald-300" />
                 {parsingNl ? 'Parsing...' : 'Fill'}
               </Button>
             </div>
@@ -395,7 +394,7 @@ export function AddExpenseModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
             <div className="sm:col-span-7">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Description *
               </label>
               <Input
@@ -407,7 +406,7 @@ export function AddExpenseModal({
             </div>
 
             <div className="sm:col-span-5">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Amount ({currencySymbol}) *
               </label>
               <Input
@@ -423,7 +422,7 @@ export function AddExpenseModal({
 
           {/* Category Quick Pills */}
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-white/75">
               Category
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -437,8 +436,8 @@ export function AddExpenseModal({
                     onClick={() => setCategory(cat)}
                     className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                       active
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        ? 'border-white bg-white text-neutral-950'
+                        : 'border-white/20 bg-white/[0.06] text-white/75 hover:bg-white/15 hover:text-white'
                     }`}
                   >
                     {meta.label}
@@ -450,7 +449,7 @@ export function AddExpenseModal({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Paid By *
               </label>
               <Select
@@ -467,8 +466,8 @@ export function AddExpenseModal({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Expense Date & Time
+              <label className="mb-1 block text-xs font-semibold text-white/75">
+                Expense Date &amp; Time
               </label>
               <Input
                 type="datetime-local"
@@ -481,20 +480,20 @@ export function AddExpenseModal({
           </div>
 
           {/* Fixed Cost + Split Type row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-            <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-white/15 bg-white/[0.04] px-3.5 py-2.5">
+            <label className="flex items-center gap-2 text-xs font-semibold text-white/85 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isFixedCost}
                 onChange={(e) =>
                   handleDateOrFixedChange(expenseDate, e.target.checked)
                 }
-                className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                className="h-4 w-4 rounded border-white/30 accent-emerald-400"
               />
               <span>Upfront / Fixed Cost (Hotel, Train booking)</span>
             </label>
 
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 text-xs font-semibold">
+            <div className="inline-flex border border-white/15 bg-black/50 p-0.5 text-xs font-semibold">
               {(['equal', 'exact'] as const).map((mode) => (
                 <button
                   key={mode}
@@ -503,10 +502,10 @@ export function AddExpenseModal({
                     setSplitType(mode);
                     if (mode === 'exact') handleAutoFillEqualIntoExact();
                   }}
-                  className={`rounded-lg px-3 py-1 capitalize transition-all cursor-pointer ${
+                  className={`px-3 py-1 capitalize transition-all cursor-pointer ${
                     splitType === mode
-                      ? 'bg-teal-700 text-white'
-                      : 'text-slate-600'
+                      ? 'bg-white text-neutral-950'
+                      : 'text-white/65 hover:text-white'
                   }`}
                 >
                   {mode} Split
@@ -518,7 +517,7 @@ export function AddExpenseModal({
           {/* Participants with Late Joiner / Early Leaver enforcement */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-slate-700">
+              <span className="text-xs font-bold text-white/80">
                 Split Between ({selectedMemberIds.length} selected)
               </span>
 
@@ -526,8 +525,8 @@ export function AddExpenseModal({
                 <span
                   className={`font-mono text-xs font-bold ${
                     exactValidation.valid
-                      ? 'text-emerald-700'
-                      : 'text-rose-600'
+                      ? 'text-emerald-300'
+                      : 'text-rose-300'
                   }`}
                 >
                   Remaining:{' '}
@@ -540,21 +539,21 @@ export function AddExpenseModal({
             </div>
 
             {isAdmin && eligibilityList.some((e) => !e.eligible) && (
-              <label className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 cursor-pointer">
+              <label className="flex items-center gap-2 border border-amber-400/35 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-200 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={overrideIneligible}
                   onChange={(e) => setOverrideIneligible(e.target.checked)}
-                  className="h-4 w-4 rounded border-amber-400 text-amber-700"
+                  className="h-4 w-4 rounded border-amber-300 accent-amber-400"
                 />
-                <ShieldAlert className="h-4 w-4 shrink-0 text-amber-700" />
+                <ShieldAlert className="h-4 w-4 shrink-0 text-amber-300" />
                 <span>
                   Admin Override: Allow including late joiners / early leavers
                 </span>
               </label>
             )}
 
-            <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+            <div className="divide-y divide-white/10 border border-white/15 bg-white/[0.04]">
               {eligibilityList.map(({ member, eligible, reason }) => {
                 const checked = selectedMemberIds.includes(member.id);
                 const disabledCheckbox =
@@ -565,7 +564,7 @@ export function AddExpenseModal({
                   <div
                     key={member.id}
                     className={`flex items-center justify-between gap-3 px-3.5 py-2.5 ${
-                      !eligible && !overrideIneligible ? 'bg-slate-50/70' : ''
+                      !eligible && !overrideIneligible ? 'bg-black/30' : ''
                     }`}
                   >
                     <label
@@ -580,9 +579,9 @@ export function AddExpenseModal({
                         checked={checked}
                         disabled={disabledCheckbox}
                         onChange={() => toggleParticipant(member.id, eligible)}
-                        className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                        className="h-4 w-4 rounded border-white/30 accent-emerald-400"
                       />
-                      <span className="truncate text-sm font-semibold text-slate-800">
+                      <span className="truncate text-sm font-semibold text-white">
                         {member.display_name}
                       </span>
                       {!eligible && reason && (
@@ -594,7 +593,7 @@ export function AddExpenseModal({
                     </label>
 
                     {splitType === 'equal' ? (
-                      <span className="font-mono text-xs font-bold text-slate-700 tabular-nums">
+                      <span className="font-mono text-xs font-bold text-white/80 tabular-nums">
                         {checked && totalMinor > 0
                           ? formatMoney(equalShare, trip.base_currency)
                           : formatMoney(0, trip.base_currency)}
@@ -624,7 +623,7 @@ export function AddExpenseModal({
             </div>
 
             {splitType === 'exact' && !exactValidation.valid && totalMinor > 0 && (
-              <div className="flex items-center gap-1.5 text-xs font-medium text-rose-600">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-rose-300">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 <span>
                   Exact shares must sum to{' '}
@@ -634,7 +633,7 @@ export function AddExpenseModal({
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-end gap-2 border-t border-white/15 pt-3">
             <Button type="button" variant="ghost" onClick={onClose}>
               Cancel
             </Button>

@@ -4,7 +4,7 @@ import { ArrowLeft, Calendar, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import * as React from 'react';
-import { Navbar } from '@/components/Navbar';
+import { ScenicShell } from '@/components/ScenicShell';
 import { SettlementDashboard } from '@/components/settlement/SettlementDashboard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -34,71 +34,75 @@ export default function TripSettlementReportPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50">
-        <Navbar />
-        <main className="mx-auto max-w-5xl space-y-4 px-4 py-8">
-          <Skeleton className="h-28 w-full rounded-2xl" />
-          <Skeleton className="h-96 w-full rounded-2xl" />
+      <ScenicShell>
+        <main className="mx-auto w-full max-w-5xl space-y-4 px-4 py-8">
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-96 w-full" />
         </main>
-      </div>
+      </ScenicShell>
     );
   }
 
   if (!bundle) {
     return (
-      <div className="min-h-screen bg-slate-50">
-        <Navbar />
+      <ScenicShell>
         <main className="mx-auto max-w-md px-4 py-14 text-center">
-          <p className="text-base font-bold text-slate-900">Trip not found</p>
+          <p className="text-base font-bold text-white">Trip not found</p>
           <Link href="/trips" className="mt-4 inline-block">
             <Button>Back to Trips</Button>
           </Link>
         </main>
-      </div>
+      </ScenicShell>
     );
   }
 
   const { trip, members, stops, expenses } = bundle;
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-16">
-      <Navbar />
-      <main className="mx-auto max-w-5xl space-y-5 px-4 pt-6">
+    <ScenicShell className="pb-16">
+      <main className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-6">
         <div className="no-print flex items-center justify-between">
           <Link
             href={`/trips/${trip.id}`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline"
+            className="group relative inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-white/80 hover:text-white sm:text-sm"
           >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Trip Workspace
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+            <span>Back to Trip Workspace</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 bottom-0 left-0 h-px origin-left scale-x-0 bg-white transition-transform duration-300 group-hover:scale-x-100"
+            />
           </Link>
         </div>
 
-        {/* Printable Trip Header */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 print-shadow-none">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Printable Smoked-Glass Trip Header */}
+        <section className="relative overflow-hidden border-y border-white/15 bg-black/45 p-6 backdrop-blur-2xl print:border-slate-200 print:bg-white print:text-slate-900 print-shadow-none">
+          <div
+            aria-hidden="true"
+            className="rotating-border-light no-print pointer-events-none absolute inset-0"
+          />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-white/60 print:text-neutral-500">
                 Trippo Final Report
               </p>
-              <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
+              <h1 className="mt-1 text-2xl font-extrabold text-white print:text-slate-900">
                 {trip.name}
               </h1>
             </div>
-            <Badge
-              variant={trip.status === 'closed' ? 'success' : 'accent'}
-            >
+            <Badge variant={trip.status === 'closed' ? 'success' : 'indigo'}>
               {trip.status === 'closed' ? 'Settled & Closed' : 'Active Trip'}
             </Badge>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
-              <MapPin className="h-3.5 w-3.5 text-teal-700" />
+          <div className="relative z-10 mt-3 flex flex-wrap items-center gap-4 text-xs text-white/75 print:text-slate-600">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-white print:text-slate-900">
+              <MapPin className="h-3.5 w-3.5 text-emerald-300 print:text-teal-700" />
               {stops.map((s) => s.name).join(' → ')}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Calendar className="h-3.5 w-3.5 text-slate-400" />
+              <Calendar className="h-3.5 w-3.5 text-white/50 print:text-slate-400" />
               {formatDateShort(trip.start_date)} –{' '}
               {formatDateShort(trip.end_date)}
             </span>
@@ -113,6 +117,6 @@ export default function TripSettlementReportPage() {
           onChanged={() => void load()}
         />
       </main>
-    </div>
+    </ScenicShell>
   );
 }

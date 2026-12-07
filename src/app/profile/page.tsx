@@ -20,9 +20,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { toast } from 'sonner';
-import { AnimatedRouteBackdrop } from '@/components/AnimatedRouteBackdrop';
 import { AuthGatePanel } from '@/components/AuthGatePanel';
-import { Navbar } from '@/components/Navbar';
+import { ScenicShell } from '@/components/ScenicShell';
 import { Button } from '@/components/ui/button';
 import {
   applyTheme,
@@ -251,43 +250,41 @@ export default function ProfilePage() {
     profile?.email || profile?.mobile_no || 'Add email or mobile number';
 
   return (
-    <div className="relative min-h-screen bg-neutral-950 transition-colors">
-      <div className="pointer-events-none fixed inset-0">
-        <AnimatedRouteBackdrop dimClassName="bg-neutral-950/60 backdrop-blur-[2px]" />
-      </div>
-
-      <div className="relative z-10 animate-hero-enter">
-        <Navbar />
-
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+    <ScenicShell showFooter>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
         {!loaded ? null : !profile ? (
           <div className="mx-auto max-w-md py-6">
-            <AuthGatePanel
-              nextPath="/profile"
-              onSuccess={(signedIn) => {
-                setProfile(signedIn);
-                populateForm(signedIn);
-              }}
-            />
+            <div className="relative overflow-hidden border-y border-white/15 bg-black/45 px-5 py-7 backdrop-blur-2xl sm:px-8">
+              <div
+                aria-hidden="true"
+                className="rotating-border-light pointer-events-none absolute inset-0"
+              />
+              <AuthGatePanel
+                variant="overlay"
+                nextPath="/profile"
+                onSuccess={(signedIn) => {
+                  setProfile(signedIn);
+                  populateForm(signedIn);
+                }}
+              />
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            {/* LEFT COLUMN: Front Menu Card (My Profile, Payment Details, Theme, Notification, Log Out) */}
+          <div className="animate-hero-enter grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {/* LEFT COLUMN: Smoked-Glass Menu Card */}
             <div className="lg:col-span-4">
-              <div className="rounded-2xl bg-white p-5 shadow-xl dark:border dark:border-slate-800 dark:bg-slate-900">
-                <div className="flex items-center gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+              <div className="relative border border-white/15 bg-black/45 p-5 text-white backdrop-blur-2xl">
+                <div className="flex items-center gap-3 border-b border-white/15 pb-4">
                   <AvatarCircle
                     name={displayName || profile.display_name}
                     avatarData={avatarData}
                     size="md"
                   />
                   <div className="min-w-0">
-                    <h2 className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <h2 className="truncate text-sm font-bold text-white">
                       {displayName || profile.display_name}
                     </h2>
-                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {subtitle}
-                    </p>
+                    <p className="truncate text-xs text-white/60">{subtitle}</p>
                   </div>
                 </div>
 
@@ -295,33 +292,33 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setActiveSection('profile')}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                    className={`flex w-full items-center justify-between border-l-2 px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
                       activeSection === 'profile'
-                        ? 'bg-slate-100 font-semibold text-slate-900 dark:bg-slate-800 dark:text-white'
-                        : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/60'
+                        ? 'border-emerald-400 bg-white/10 font-semibold text-white'
+                        : 'border-transparent text-white/70 hover:bg-white/[0.06] hover:text-white'
                     }`}
                   >
                     <span className="flex items-center gap-3">
-                      <User className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                      <User className="h-4 w-4 text-white/60" />
                       My Profile
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-white/45" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setActiveSection('payment')}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                    className={`flex w-full items-center justify-between border-l-2 px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
                       activeSection === 'payment'
-                        ? 'bg-slate-100 font-semibold text-slate-900 dark:bg-slate-800 dark:text-white'
-                        : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/60'
+                        ? 'border-emerald-400 bg-white/10 font-semibold text-white'
+                        : 'border-transparent text-white/70 hover:bg-white/[0.06] hover:text-white'
                     }`}
                   >
                     <span className="flex items-center gap-3">
-                      <CreditCard className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                      <CreditCard className="h-4 w-4 text-white/60" />
                       Payment Details
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-white/45" />
                   </button>
 
                   {/* Theme right on front menu */}
@@ -332,33 +329,33 @@ export default function ProfilePage() {
                         setThemeMenuOpen((v) => !v);
                         setNotifMenuOpen(false);
                       }}
-                      className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/60 cursor-pointer"
+                      className="flex w-full items-center justify-between border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white cursor-pointer"
                     >
                       <span className="flex items-center gap-3">
                         {themePref === 'dark' ? (
-                          <Moon className="h-4 w-4 text-amber-400" />
+                          <Moon className="h-4 w-4 text-amber-300" />
                         ) : (
-                          <Sun className="h-4 w-4 text-slate-500" />
+                          <Sun className="h-4 w-4 text-amber-200" />
                         )}
                         Theme
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-white/60">
                         {themePref === 'dark' ? 'Dark' : 'Light'}
                         <ChevronDown className="h-3.5 w-3.5" />
                       </span>
                     </button>
 
                     {themeMenuOpen && (
-                      <div className="absolute right-2 top-11 z-20 w-28 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800">
+                      <div className="absolute right-2 top-11 z-20 w-28 overflow-hidden border border-white/20 bg-neutral-950/95 py-1 shadow-2xl backdrop-blur-xl">
                         {(['light', 'dark'] as const).map((opt) => (
                           <button
                             key={opt}
                             type="button"
                             onClick={() => void handleThemeChange(opt)}
-                            className={`flex w-full items-center justify-between px-3 py-2 text-xs font-semibold capitalize transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer ${
+                            className={`flex w-full items-center justify-between px-3 py-2 text-xs font-semibold capitalize transition-colors hover:bg-white/10 cursor-pointer ${
                               themePref === opt
-                                ? 'text-blue-600 dark:text-teal-400'
-                                : 'text-slate-700 dark:text-slate-200'
+                                ? 'text-emerald-300'
+                                : 'text-white/80'
                             }`}
                           >
                             <span>{opt === 'dark' ? 'Dark' : 'Light'}</span>
@@ -377,29 +374,29 @@ export default function ProfilePage() {
                         setNotifMenuOpen((v) => !v);
                         setThemeMenuOpen(false);
                       }}
-                      className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/60 cursor-pointer"
+                      className="flex w-full items-center justify-between border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white cursor-pointer"
                     >
                       <span className="flex items-center gap-3">
-                        <Bell className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                        <Bell className="h-4 w-4 text-white/60" />
                         Notification
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-white/60">
                         {notificationPref === 'allow' ? 'Allow' : 'Mute'}
                         <ChevronDown className="h-3.5 w-3.5" />
                       </span>
                     </button>
 
                     {notifMenuOpen && (
-                      <div className="absolute right-2 top-11 z-20 w-28 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800">
+                      <div className="absolute right-2 top-11 z-20 w-28 overflow-hidden border border-white/20 bg-neutral-950/95 py-1 shadow-2xl backdrop-blur-xl">
                         {(['allow', 'mute'] as const).map((opt) => (
                           <button
                             key={opt}
                             type="button"
                             onClick={() => void handleNotificationChange(opt)}
-                            className={`flex w-full items-center justify-between px-3 py-2 text-xs font-semibold capitalize transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer ${
+                            className={`flex w-full items-center justify-between px-3 py-2 text-xs font-semibold capitalize transition-colors hover:bg-white/10 cursor-pointer ${
                               notificationPref === opt
-                                ? 'text-blue-600 dark:text-teal-400'
-                                : 'text-slate-700 dark:text-slate-200'
+                                ? 'text-emerald-300'
+                                : 'text-white/80'
                             }`}
                           >
                             <span>{opt === 'allow' ? 'Allow' : 'Mute'}</span>
@@ -413,300 +410,308 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-rose-50 hover:text-rose-700 dark:text-slate-300 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 cursor-pointer"
+                    className="flex w-full items-center gap-3 border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-white/70 transition-colors hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
                   >
-                    <LogOut className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                    <LogOut className="h-4 w-4 text-white/60" />
                     Log Out
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* RIGHT COLUMN: Clean My Profile OR Dedicated Payment Details */}
+            {/* RIGHT COLUMN: Smoked-Glass Profile & Payment Forms */}
             <div key={activeSection} className="animate-tab-fade lg:col-span-8">
               <form
                 onSubmit={handleSaveAll}
-                className="rounded-2xl bg-white p-6 shadow-xl sm:p-8 dark:border dark:border-slate-800 dark:bg-slate-900"
+                className="relative overflow-hidden border-y border-white/15 bg-black/45 p-6 text-white backdrop-blur-2xl sm:p-8"
               >
-                {activeSection === 'profile' ? (
-                  <>
-                    {/* Header matching mockup */}
-                    <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-6 dark:border-slate-800">
-                      <div className="flex items-center gap-4">
-                        <div className="relative">
-                          <AvatarCircle
-                            name={displayName || profile.display_name}
-                            avatarData={avatarData}
-                            size="lg"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => avatarInputRef.current?.click()}
-                            aria-label="Upload profile photo"
-                            title="Change profile photo"
-                            className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
-                          >
-                            <Pencil className="h-3 w-3" />
-                          </button>
+                <div
+                  aria-hidden="true"
+                  className="rotating-border-light pointer-events-none absolute inset-0"
+                />
+
+                <div className="relative z-10">
+                  {activeSection === 'profile' ? (
+                    <>
+                      <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-6">
+                        <div className="flex items-center gap-4">
+                          <div className="relative">
+                            <AvatarCircle
+                              name={displayName || profile.display_name}
+                              avatarData={avatarData}
+                              size="lg"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => avatarInputRef.current?.click()}
+                              aria-label="Upload profile photo"
+                              title="Change profile photo"
+                              className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-white/25 bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 cursor-pointer"
+                            >
+                              <Pencil className="h-3 w-3" />
+                            </button>
+                            <input
+                              ref={avatarInputRef}
+                              type="file"
+                              accept="image/*"
+                              onChange={handleAvatarUpload}
+                              className="hidden"
+                            />
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.2em] text-emerald-300/90">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                              <span>Traveler Identity</span>
+                            </div>
+                            <h1 className="mt-0.5 text-base font-bold text-white sm:text-lg">
+                              {displayName || profile.display_name}
+                            </h1>
+                            <p className="text-xs text-white/60 sm:text-sm">
+                              {subtitle}
+                            </p>
+                          </div>
+                        </div>
+
+                        <Link
+                          href="/trips"
+                          aria-label="Back to trips"
+                          title="Close & return to trips"
+                          className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white"
+                        >
+                          <X className="h-4 w-4" />
+                        </Link>
+                      </div>
+
+                      {/* Personal Info Hairline Rows */}
+                      <div className="divide-y divide-white/10">
+                        <ProfileFieldRow label="Name">
                           <input
-                            ref={avatarInputRef}
+                            type="text"
+                            required
+                            value={displayName}
+                            onChange={(e) => setDisplayName(e.target.value)}
+                            placeholder="your name"
+                            className="w-full bg-transparent text-left text-sm font-medium text-white placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+
+                        <ProfileFieldRow
+                          label="Email account"
+                          hint={!profile.email ? 'Add email' : undefined}
+                        >
+                          <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Add email (e.g. you@gmail.com)"
+                            className="w-full bg-transparent text-left text-sm font-medium text-white placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+
+                        <ProfileFieldRow
+                          label="Mobile number"
+                          hint={!profile.mobile_no ? 'Add number' : undefined}
+                        >
+                          <input
+                            type="tel"
+                            inputMode="tel"
+                            value={mobileNo}
+                            onChange={(e) => setMobileNo(e.target.value)}
+                            placeholder="Add number"
+                            className="w-full bg-transparent font-mono text-left text-sm font-medium text-white placeholder:font-sans placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+
+                        <ProfileFieldRow label="Location">
+                          <input
+                            type="text"
+                            value={location}
+                            onChange={(e) => setLocation(e.target.value)}
+                            placeholder="Add location"
+                            className="w-full bg-transparent text-left text-sm font-medium text-white placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Dedicated Payment Details View */}
+                      <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-5">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
+                            <Landmark className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <h1 className="text-base font-bold text-white sm:text-lg">
+                              Payment &amp; Settlement Details
+                            </h1>
+                            <p className="text-xs text-white/60">
+                              Add your UPI ID, UPI number, bank details, and QR
+                              image for group settlements.
+                            </p>
+                          </div>
+                        </div>
+
+                        <Link
+                          href="/trips"
+                          aria-label="Back to trips"
+                          title="Close & return to trips"
+                          className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white"
+                        >
+                          <X className="h-4 w-4" />
+                        </Link>
+                      </div>
+
+                      <div className="divide-y divide-white/10">
+                        <ProfileFieldRow label="UPI ID">
+                          <input
+                            type="text"
+                            value={upiId}
+                            onChange={(e) => setUpiId(e.target.value)}
+                            placeholder="e.g. yourname@okaxis"
+                            className="w-full bg-transparent font-mono text-left text-sm font-medium text-white placeholder:font-sans placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+
+                        <ProfileFieldRow label="UPI Number">
+                          <input
+                            type="tel"
+                            inputMode="numeric"
+                            value={upiNumber}
+                            onChange={(e) => setUpiNumber(e.target.value)}
+                            placeholder="e.g. 9876543210"
+                            className="w-full bg-transparent font-mono text-left text-sm font-medium text-white placeholder:font-sans placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+
+                        <ProfileFieldRow label="Account Holder Name">
+                          <input
+                            type="text"
+                            value={bankAccountName}
+                            onChange={(e) => setBankAccountName(e.target.value)}
+                            placeholder="Full name on bank account"
+                            className="w-full bg-transparent text-left text-sm font-medium text-white placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+
+                        <ProfileFieldRow label="Bank Name">
+                          <input
+                            type="text"
+                            value={bankName}
+                            onChange={(e) => setBankName(e.target.value)}
+                            placeholder="e.g. HDFC Bank / SBI"
+                            className="w-full bg-transparent text-left text-sm font-medium text-white placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+
+                        <ProfileFieldRow label="Bank Account Number">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            value={bankAccountNumber}
+                            onChange={(e) =>
+                              setBankAccountNumber(e.target.value)
+                            }
+                            placeholder="Add account number"
+                            className="w-full bg-transparent font-mono text-left text-sm font-medium text-white placeholder:font-sans placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+
+                        <ProfileFieldRow label="IFSC Code">
+                          <input
+                            type="text"
+                            value={bankIfsc}
+                            onChange={(e) =>
+                              setBankIfsc(e.target.value.toUpperCase())
+                            }
+                            placeholder="e.g. HDFC0001234"
+                            className="w-full bg-transparent font-mono text-left text-sm font-medium uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-white/35 focus:outline-none sm:text-right"
+                          />
+                        </ProfileFieldRow>
+                      </div>
+
+                      {/* Upload UPI QR Image */}
+                      <div className="mt-5 border border-white/15 bg-white/[0.04] p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <QrCode className="h-4 w-4 text-emerald-300" />
+                            <span className="text-xs font-semibold text-white">
+                              Upload UPI QR Image
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => qrInputRef.current?.click()}
+                            >
+                              <Upload className="h-3.5 w-3.5" />
+                              {upiQrData ? 'Replace QR' : 'Upload UPI QR'}
+                            </Button>
+                            {upiQrData && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => setUpiQrData(null)}
+                                className="text-rose-300 hover:bg-rose-500/15 hover:text-rose-200"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            )}
+                          </div>
+                          <input
+                            ref={qrInputRef}
                             type="file"
                             accept="image/*"
-                            onChange={handleAvatarUpload}
+                            onChange={handleQrUpload}
                             className="hidden"
                           />
                         </div>
 
-                        <div>
-                          <h1 className="text-base font-bold text-slate-900 sm:text-lg dark:text-slate-100">
-                            {displayName || profile.display_name}
-                          </h1>
-                          <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
-                            {subtitle}
-                          </p>
-                        </div>
-                      </div>
-
-                      <Link
-                        href="/trips"
-                        aria-label="Back to trips"
-                        title="Close & return to trips"
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
-                      >
-                        <X className="h-4 w-4" />
-                      </Link>
-                    </div>
-
-                    {/* Clean Personal Info Rows */}
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                      <ProfileFieldRow label="Name">
-                        <input
-                          type="text"
-                          required
-                          value={displayName}
-                          onChange={(e) => setDisplayName(e.target.value)}
-                          placeholder="your name"
-                          className="w-full bg-transparent text-left text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-
-                      <ProfileFieldRow
-                        label="Email account"
-                        hint={!profile.email ? 'Add email' : undefined}
-                      >
-                        <input
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="Add email (e.g. you@gmail.com)"
-                          className="w-full bg-transparent text-left text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-
-                      <ProfileFieldRow
-                        label="Mobile number"
-                        hint={!profile.mobile_no ? 'Add number' : undefined}
-                      >
-                        <input
-                          type="tel"
-                          inputMode="tel"
-                          value={mobileNo}
-                          onChange={(e) => setMobileNo(e.target.value)}
-                          placeholder="Add number"
-                          className="w-full bg-transparent font-mono text-left text-sm font-medium text-slate-700 placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-
-                      <ProfileFieldRow label="Location">
-                        <input
-                          type="text"
-                          value={location}
-                          onChange={(e) => setLocation(e.target.value)}
-                          placeholder="Add location"
-                          className="w-full bg-transparent text-left text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    {/* Dedicated Payment Details View */}
-                    <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5 dark:border-slate-800">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
-                          <Landmark className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <h1 className="text-base font-bold text-slate-900 sm:text-lg dark:text-slate-100">
-                            Payment &amp; Settlement Details
-                          </h1>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
-                            Add your UPI ID, UPI number, bank details, and QR
-                            image for group settlements.
-                          </p>
-                        </div>
-                      </div>
-
-                      <Link
-                        href="/trips"
-                        aria-label="Back to trips"
-                        title="Close & return to trips"
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
-                      >
-                        <X className="h-4 w-4" />
-                      </Link>
-                    </div>
-
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                      <ProfileFieldRow label="UPI ID">
-                        <input
-                          type="text"
-                          value={upiId}
-                          onChange={(e) => setUpiId(e.target.value)}
-                          placeholder="e.g. yourname@okaxis"
-                          className="w-full bg-transparent font-mono text-left text-sm font-medium text-slate-700 placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-
-                      <ProfileFieldRow label="UPI Number">
-                        <input
-                          type="tel"
-                          inputMode="numeric"
-                          value={upiNumber}
-                          onChange={(e) => setUpiNumber(e.target.value)}
-                          placeholder="e.g. 9876543210"
-                          className="w-full bg-transparent font-mono text-left text-sm font-medium text-slate-700 placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-
-                      <ProfileFieldRow label="Account Holder Name">
-                        <input
-                          type="text"
-                          value={bankAccountName}
-                          onChange={(e) => setBankAccountName(e.target.value)}
-                          placeholder="Full name on bank account"
-                          className="w-full bg-transparent text-left text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-
-                      <ProfileFieldRow label="Bank Name">
-                        <input
-                          type="text"
-                          value={bankName}
-                          onChange={(e) => setBankName(e.target.value)}
-                          placeholder="e.g. HDFC Bank / SBI"
-                          className="w-full bg-transparent text-left text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-
-                      <ProfileFieldRow label="Bank Account Number">
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          value={bankAccountNumber}
-                          onChange={(e) => setBankAccountNumber(e.target.value)}
-                          placeholder="Add account number"
-                          className="w-full bg-transparent font-mono text-left text-sm font-medium text-slate-700 placeholder:font-sans placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-
-                      <ProfileFieldRow label="IFSC Code">
-                        <input
-                          type="text"
-                          value={bankIfsc}
-                          onChange={(e) =>
-                            setBankIfsc(e.target.value.toUpperCase())
-                          }
-                          placeholder="e.g. HDFC0001234"
-                          className="w-full bg-transparent font-mono text-left text-sm font-medium uppercase text-slate-700 placeholder:font-sans placeholder:normal-case placeholder:text-slate-400 focus:outline-none sm:text-right dark:text-slate-200"
-                        />
-                      </ProfileFieldRow>
-                    </div>
-
-                    {/* Upload UPI QR Image */}
-                    <div className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <QrCode className="h-4 w-4 text-teal-700 dark:text-teal-400" />
-                          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                            Upload UPI QR Image
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => qrInputRef.current?.click()}
-                          >
-                            <Upload className="h-3.5 w-3.5" />
-                            {upiQrData ? 'Replace QR' : 'Upload UPI QR'}
-                          </Button>
-                          {upiQrData && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setUpiQrData(null)}
-                              className="text-rose-600 hover:text-rose-700"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          )}
-                        </div>
-                        <input
-                          ref={qrInputRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={handleQrUpload}
-                          className="hidden"
-                        />
-                      </div>
-
-                      {upiQrData && (
-                        <div className="mt-3 flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={upiQrData}
-                            alt="Uploaded UPI QR code"
-                            className="h-24 w-24 rounded-lg border border-slate-200 object-contain bg-white p-1"
-                          />
-                          <div className="text-xs text-slate-600 dark:text-slate-300">
-                            <div className="font-semibold text-slate-900 dark:text-slate-100">
-                              UPI QR Ready
+                        {upiQrData && (
+                          <div className="mt-3 flex items-center gap-4 border-t border-white/10 pt-3">
+                            {/* Keep crisp pure-white card immediately around QR for 100% camera scannability */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={upiQrData}
+                              alt="Uploaded UPI QR code"
+                              className="h-24 w-24 rounded-lg border border-white/25 bg-white p-1 object-contain"
+                            />
+                            <div className="text-xs text-white/75">
+                              <div className="font-semibold text-white">
+                                UPI QR Ready
+                              </div>
+                              <p className="mt-0.5 text-[11px] text-white/55">
+                                Trip companions can scan this QR directly inside
+                                the Settlement Pay / QR modal.
+                              </p>
                             </div>
-                            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                              Trip companions can scan this QR directly inside
-                              the Settlement Pay / QR modal.
-                            </p>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
+                        )}
+                      </div>
+                    </>
+                  )}
 
-                {/* Save Change CTA */}
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="inline-flex h-10 items-center justify-center rounded-full bg-neutral-950 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-neutral-800 disabled:opacity-50 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 cursor-pointer"
-                  >
-                    {saving ? 'Saving...' : 'Save Change'}
-                  </button>
+                  {/* Save Change CTA */}
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5">
+                    <Button type="submit" disabled={saving}>
+                      {saving ? 'Saving...' : 'Save Change'}
+                    </Button>
 
-                  <span className="text-[11px] text-neutral-400">
-                    Synced to your profile &amp; trip memberships
-                  </span>
+                    <span className="text-[11px] text-white/45">
+                      Synced to your profile &amp; trip memberships
+                    </span>
+                  </div>
                 </div>
               </form>
             </div>
           </div>
         )}
       </main>
-      </div>
-    </div>
+    </ScenicShell>
   );
 }
 
@@ -722,11 +727,9 @@ function ProfileFieldRow({
   return (
     <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="flex shrink-0 items-center gap-2">
-        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-          {label}
-        </span>
+        <span className="text-sm font-medium text-white/80">{label}</span>
         {hint && (
-          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+          <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
             {hint}
           </span>
         )}
@@ -752,13 +755,13 @@ function AvatarCircle({
       <img
         src={avatarData}
         alt={name}
-        className={`${dim} rounded-full border border-slate-200 object-cover`}
+        className={`${dim} rounded-full border border-white/25 object-cover`}
       />
     );
   }
   return (
     <div
-      className={`${dim} flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-cyan-700 font-bold text-white shadow-xs`}
+      className={`${dim} flex shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 font-bold text-white shadow-xs`}
     >
       {name.slice(0, 2).toUpperCase()}
     </div>

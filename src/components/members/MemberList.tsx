@@ -184,13 +184,14 @@ export function MemberList({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-y border-white/15 bg-black/45 p-4 backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-base font-bold text-slate-900">
+          <h3 className="text-base font-bold text-white">
             Trip Companions ({members.length})
           </h3>
-          <p className="text-xs text-slate-500">
-            Join & leave timestamps automatically control expense eligibility.
+          <p className="text-xs text-white/60">
+            Join &amp; leave timestamps automatically control expense
+            eligibility.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -223,25 +224,23 @@ export function MemberList({
           return (
             <Card
               key={member.id}
-              className={
-                !member.is_active ? 'bg-slate-50/70 opacity-85' : 'bg-white'
-              }
+              className={!member.is_active ? 'opacity-70' : undefined}
             >
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${
                         member.role === 'admin'
-                          ? 'bg-teal-700 text-white'
-                          : 'bg-slate-200 text-slate-800'
+                          ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
+                          : 'border-white/25 bg-white/10 text-white'
                       }`}
                     >
                       {member.display_name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate text-sm font-bold text-slate-900">
+                        <span className="truncate text-sm font-bold text-white">
                           {member.display_name}
                         </span>
                         {isSelf && <Badge variant="default">You</Badge>}
@@ -261,13 +260,13 @@ export function MemberList({
                         </Badge>
                       </div>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                        <CalendarClock className="h-3.5 w-3.5 text-slate-400" />
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-white/60">
+                        <CalendarClock className="h-3.5 w-3.5 text-white/45" />
                         <span>
                           Joined {formatDateTimeReadable(member.joined_at)}
                         </span>
                         {isLateJoiner && (
-                          <Badge variant="accent">Late Joiner</Badge>
+                          <Badge variant="warning">Late Joiner</Badge>
                         )}
                       </div>
                     </div>
@@ -282,15 +281,15 @@ export function MemberList({
                 </div>
 
                 {member.left_at && (
-                  <div className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">
+                  <div className="mt-2.5 border-l-2 border-amber-400/80 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200">
                     Left trip on {formatDateTimeReadable(member.left_at)} —
                     auto-excluded from expenses after this time.
                   </div>
                 )}
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                  <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                    <span className="font-semibold text-slate-500">UPI:</span>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3">
+                  <div className="flex items-center gap-1.5 text-xs text-white/70">
+                    <span className="font-semibold text-white/50">UPI:</span>
                     <span className="font-mono">
                       {member.upi_id || 'Not added'}
                     </span>
@@ -301,7 +300,7 @@ export function MemberList({
                           setEditingUpiMember(member);
                           setUpiDraft(member.upi_id ?? '');
                         }}
-                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-teal-700 cursor-pointer"
+                        className="rounded p-1 text-white/50 hover:bg-white/10 hover:text-emerald-300 cursor-pointer"
                         title="Edit UPI ID"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
@@ -331,7 +330,7 @@ export function MemberList({
                             );
                           }}
                         >
-                          <UserMinus className="h-3.5 w-3.5 text-amber-600" />
+                          <UserMinus className="h-3.5 w-3.5 text-amber-300" />
                           Mark Left
                         </Button>
                       ) : (
@@ -340,7 +339,7 @@ export function MemberList({
                           variant="outline"
                           onClick={() => handleReactivate(member)}
                         >
-                          <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
+                          <UserCheck className="h-3.5 w-3.5 text-emerald-300" />
                           Reactivate
                         </Button>
                       )}
@@ -362,7 +361,7 @@ export function MemberList({
       >
         <form onSubmit={handleAddMember} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-white/75">
               Name *
             </label>
             <Input
@@ -374,7 +373,7 @@ export function MemberList({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 Role
               </label>
               <Select
@@ -386,7 +385,7 @@ export function MemberList({
               </Select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-white/75">
                 UPI ID (Optional)
               </label>
               <Input
@@ -397,7 +396,7 @@ export function MemberList({
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-white/75">
               Joined At
             </label>
             <Input
@@ -430,7 +429,7 @@ export function MemberList({
       >
         <form onSubmit={handleConfirmLeft} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-white/75">
               Departure Date & Time
             </label>
             <Input
@@ -464,7 +463,7 @@ export function MemberList({
       >
         <form onSubmit={handleSaveUpi} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-white/75">
               UPI Handle
             </label>
             <Input

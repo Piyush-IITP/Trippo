@@ -2,14 +2,13 @@
 
 import {
   Compass,
-  FolderKanban,
-  LogIn,
   Moon,
   Sun,
   Wifi,
   WifiOff,
 } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
 import { applyTheme, getSavedTheme, subscribeTheme } from '@/lib/theme';
 import {
@@ -21,6 +20,24 @@ import {
 } from '@/lib/trip-store';
 import type { AppProfile, ThemePref } from '@/lib/types';
 
+function NavUnderlinedContent({ label }: { label: string }) {
+  return (
+    <>
+      <span>{label}</span>
+      {/* Persistent subtle underline visible at all times */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] rounded-full bg-current opacity-30"
+      />
+      {/* Left-to-right animated sweep underline on hover */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] origin-left scale-x-0 rounded-full bg-current transition-transform duration-300 ease-out group-hover:scale-x-100"
+      />
+    </>
+  );
+}
+
 export function Navbar({
   rightSlot,
   variant = 'default',
@@ -28,6 +45,8 @@ export function Navbar({
   rightSlot?: React.ReactNode;
   variant?: 'default' | 'overlay';
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [mode, setMode] = React.useState<'supabase' | 'local'>('local');
   const [profile, setProfile] = React.useState<AppProfile | null>(null);
   const [theme, setTheme] = React.useState<ThemePref>('light');
@@ -61,15 +80,38 @@ export function Navbar({
     }
   }
 
+  function handleOpenTerms() {
+    const hasFooterOnPage =
+      pathname === '/' ||
+      pathname === '/auth' ||
+      pathname === '/trips' ||
+      pathname === '/profile' ||
+      pathname.startsWith('/join');
+
+    if (hasFooterOnPage) {
+      window.dispatchEvent(
+        new CustomEvent('trippo-open-legal', { detail: 'terms' })
+      );
+      return;
+    }
+    router.push('/#terms');
+  }
+
   const isOverlay = variant === 'overlay';
 
+  const navLinkClass = `group relative items-center px-0.5 py-1 text-xs font-semibold tracking-wide transition-colors duration-200 active:scale-95 cursor-pointer sm:text-sm ${
+    isOverlay
+      ? 'text-white/85 hover:text-white'
+      : 'text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white'
+  }`;
+
   return (
-    <div className="no-print sticky top-3 z-40 px-3 pt-3 sm:px-6">
+    <div className="no-print sticky top-3 z-40 mt-3 px-3 sm:px-6">
       <header
         className={`mx-auto max-w-6xl rounded-2xl border backdrop-blur-2xl transition-all ${
           isOverlay
-            ? 'border-white/20 bg-black/40 text-white shadow-[0_14px_40px_rgba(0,0,0,0.35)]'
-            : 'border-neutral-200/80 bg-white/85 shadow-[0_10px_30px_rgba(0,0,0,0.08)] dark:border-neutral-800/90 dark:bg-neutral-950/85 dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]'
+            ? 'border-white/15 bg-black/25 text-white shadow-[0_12px_36px_rgba(0,0,0,0.28)]'
+            : 'border-neutral-200/65 bg-white/65 shadow-[0_10px_30px_rgba(0,0,0,0.06)] dark:border-neutral-800/75 dark:bg-neutral-950/65 dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)]'
         }`}
       >
         <div className="flex h-14 items-center justify-between gap-2 px-3.5 sm:px-5">
@@ -89,19 +131,8 @@ export function Navbar({
               >
                 <Compass className="h-4 w-4" />
               </span>
-              <span className="flex flex-col leading-none">
-                <span className="text-base font-extrabold tracking-tight sm:text-lg">
-                  Trippo
-                </span>
-                <span
-                  className={`hidden text-[10px] font-medium tracking-wide md:block ${
-                    isOverlay
-                      ? 'text-white/75'
-                      : 'text-neutral-500 dark:text-neutral-400'
-                  }`}
-                >
-                  Plan every stop. Split every rupee.
-                </span>
+              <span className="text-base font-extrabold tracking-tight sm:text-lg">
+                Trippo
               </span>
             </Link>
 
@@ -131,20 +162,7 @@ export function Navbar({
             </span>
           </div>
 
-          <nav className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <Link
-              href="/trips"
-              className={`inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-all active:scale-95 sm:px-3.5 sm:text-sm ${
-                isOverlay
-                  ? 'text-white/90 hover:bg-white/15 hover:text-white'
-                  : 'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-              }`}
-              title="My Trips"
-            >
-              <FolderKanban className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">My Trips</span>
-            </Link>
-
+          <nav className="flex items-center gap-2.5 sm:gap-5 shrink-0">
             <button
               type="button"
               onClick={handleToggleTheme}
@@ -169,6 +187,27 @@ export function Navbar({
               ) : (
                 <Moon className="h-4 w-4" />
               )}
+            </button>
+
+            {profile && (
+              <Link href="/trips" className={`inline-flex ${navLinkClass}`}>
+                <NavUnderlinedContent label="My Trips" />
+              </Link>
+            )}
+
+            <Link
+              href="/#why-trippo"
+              className={`hidden sm:inline-flex ${navLinkClass}`}
+            >
+              <NavUnderlinedContent label="Features" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleOpenTerms}
+              className={`hidden sm:inline-flex ${navLinkClass}`}
+            >
+              <NavUnderlinedContent label="Terms" />
             </button>
 
             {rightSlot}
@@ -196,16 +235,8 @@ export function Navbar({
                 <span className="truncate">{profile.display_name}</span>
               </Link>
             ) : (
-              <Link
-                href="/auth"
-                className={`inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-full px-3 sm:px-4 text-xs font-semibold transition-all active:scale-95 sm:text-sm ${
-                  isOverlay
-                    ? 'bg-white text-neutral-950 hover:bg-neutral-100'
-                    : 'bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200'
-                }`}
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Sign In</span>
+              <Link href="/auth" className={`inline-flex ${navLinkClass}`}>
+                <NavUnderlinedContent label="Sign In" />
               </Link>
             )}
           </nav>

@@ -8,7 +8,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400',
+      'flex h-10 w-full rounded-lg border border-white/20 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/40 transition-colors focus:border-emerald-400/80 focus:bg-white/[0.1] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]',
       className
     )}
     {...props}
@@ -23,7 +23,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'flex min-h-[80px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15 disabled:cursor-not-allowed disabled:bg-slate-50',
+      'flex min-h-[80px] w-full rounded-lg border border-white/20 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/40 transition-colors focus:border-emerald-400/80 focus:bg-white/[0.1] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]',
       className
     )}
     {...props}
@@ -38,7 +38,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15 disabled:cursor-not-allowed disabled:bg-slate-50',
+      'flex h-10 w-full rounded-lg border border-white/20 bg-neutral-900/85 px-3 py-2 text-sm text-white transition-colors focus:border-emerald-400/80 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]',
       className
     )}
     {...props}

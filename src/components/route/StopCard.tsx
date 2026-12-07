@@ -57,10 +57,10 @@ export function StopCard({
     <div
       ref={setNodeRef}
       style={style}
-      className={`relative rounded-2xl border bg-white p-3.5 transition-shadow ${
+      className={`relative border bg-black/45 p-3.5 text-white backdrop-blur-xl transition-all ${
         isDragging
-          ? 'z-30 border-teal-500 shadow-xl ring-2 ring-teal-500/20'
-          : 'border-slate-200/90 shadow-2xs hover:border-slate-300'
+          ? 'z-30 border-emerald-400 shadow-2xl ring-1 ring-emerald-400/50'
+          : 'border-white/15 hover:border-white/35'
       }`}
     >
       <div className="flex items-start gap-2.5">
@@ -72,18 +72,18 @@ export function StopCard({
               {...attributes}
               {...listeners}
               aria-label={`Drag to reorder ${stop.name}`}
-              className="flex h-7 w-6 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-grab active:cursor-grabbing touch-none"
+              className="flex h-7 w-6 items-center justify-center rounded-lg text-white/45 hover:bg-white/10 hover:text-white cursor-grab active:cursor-grabbing touch-none"
             >
               <GripVertical className="h-4 w-4" />
             </button>
           )}
           <div
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white shadow-xs ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold shadow-xs ${
               isOrigin
-                ? 'bg-teal-700'
+                ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
                 : isDestination
-                ? 'bg-orange-600'
-                : 'bg-slate-800'
+                ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                : 'border-white/25 bg-white/10 text-white'
             }`}
           >
             {index + 1}
@@ -94,11 +94,11 @@ export function StopCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <h4 className="text-sm font-bold text-slate-900 sm:text-base">
+              <h4 className="text-sm font-bold text-white sm:text-base">
                 {stop.name}
               </h4>
-              {isOrigin && <Badge variant="default">Origin</Badge>}
-              {isDestination && <Badge variant="accent">Destination</Badge>}
+              {isOrigin && <Badge variant="success">Origin</Badge>}
+              {isDestination && <Badge variant="warning">Destination</Badge>}
               {!isOrigin && !isDestination && (
                 <Badge variant="secondary">Stop {index}</Badge>
               )}
@@ -117,7 +117,7 @@ export function StopCard({
                   disabled={index === 0}
                   onClick={() => onMove(index, 'up')}
                   aria-label="Move stop up"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                  className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-25 cursor-pointer"
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
@@ -126,7 +126,7 @@ export function StopCard({
                   disabled={index === totalStops - 1}
                   onClick={() => onMove(index, 'down')}
                   aria-label="Move stop down"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                  className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-25 cursor-pointer"
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
@@ -134,7 +134,7 @@ export function StopCard({
                   type="button"
                   onClick={() => onEdit(stop)}
                   aria-label={`Edit ${stop.name}`}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-teal-700 cursor-pointer"
+                  className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-emerald-300 cursor-pointer"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                 </button>
@@ -143,7 +143,7 @@ export function StopCard({
                     type="button"
                     onClick={() => onDelete(stop)}
                     aria-label={`Remove ${stop.name}`}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                    className="rounded-lg p-1.5 text-white/50 hover:bg-rose-500/20 hover:text-rose-300 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -153,16 +153,16 @@ export function StopCard({
           </div>
 
           {(stop.arrival_at || stop.departure_at) && (
-            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/60">
               {stop.arrival_at && (
                 <span>
-                  <span className="font-semibold text-slate-600">Arr:</span>{' '}
+                  <span className="font-semibold text-white/80">Arr:</span>{' '}
                   {formatDateTimeReadable(stop.arrival_at)}
                 </span>
               )}
               {stop.departure_at && (
                 <span>
-                  <span className="font-semibold text-slate-600">Dep:</span>{' '}
+                  <span className="font-semibold text-white/80">Dep:</span>{' '}
                   {formatDateTimeReadable(stop.departure_at)}
                 </span>
               )}
@@ -170,16 +170,18 @@ export function StopCard({
           )}
 
           {stop.notes && (
-            <p className="mt-1.5 flex items-start gap-1.5 text-xs text-slate-600">
-              <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <p className="mt-1.5 flex items-start gap-1.5 text-xs text-white/65">
+              <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/40" />
               <span>{stop.notes}</span>
             </p>
           )}
 
           {stop.lat === null && (
-            <div className="mt-1.5 flex items-center gap-1 text-[11px] text-amber-700">
+            <div className="mt-1.5 flex items-center gap-1 text-[11px] text-amber-300">
               <MapPin className="h-3 w-3" />
-              <span>Coordinates pending — tap Edit to set or retry place name</span>
+              <span>
+                Coordinates pending — tap Edit to set or retry place name
+              </span>
             </div>
           )}
         </div>

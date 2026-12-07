@@ -19,27 +19,21 @@ import {
   signInWithMobile,
 } from '@/lib/trip-store';
 import type { AppProfile } from '@/lib/types';
-import { Badge } from './ui/badge';
 import { Button } from './ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from './ui/card';
 import { Input } from './ui/input';
 
 interface AuthGatePanelProps {
   nextPath?: string;
   onSuccess?: (profile: AppProfile) => void;
   showDemoShortcut?: boolean;
+  variant?: 'default' | 'overlay';
 }
 
 export function AuthGatePanel({
   nextPath = '/',
   onSuccess,
   showDemoShortcut = true,
+  variant = 'default',
 }: AuthGatePanelProps) {
   const router = useRouter();
   const [supabaseReady, setSupabaseReady] = React.useState(false);
@@ -63,12 +57,33 @@ export function AuthGatePanel({
 
   async function handleMobileSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const cleanedName = name.trim();
+    const cleanedMobile = mobileNo.replace(/\D/g, '');
+    const cleanedUpi = upiId.trim();
+
+    if (!cleanedName) {
+      toast.error('Please enter your name');
+      return;
+    }
+    if (/[^A-Za-z0-9 ]/.test(cleanedName)) {
+      toast.error('Name cannot contain special characters');
+      return;
+    }
+    if (!/^\d{10}$/.test(cleanedMobile)) {
+      toast.error('Mobile number must be exactly 10 digits');
+      return;
+    }
+    if (cleanedUpi && !/^[^\s@]+@[^\s@]+$/.test(cleanedUpi)) {
+      toast.error('UPI ID must contain @ (e.g., aman@okaxis)');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const profile = await signInWithMobile({
-        displayName: name,
-        mobileNo,
-        upiId,
+        displayName: cleanedName,
+        mobileNo: cleanedMobile,
+        upiId: cleanedUpi,
       });
       toast.success(`Signed in as ${profile.display_name}!`);
       if (onSuccess) {
@@ -131,158 +146,268 @@ export function AuthGatePanel({
     }
   }
 
-  return (
-    <Card className="animate-fade-up w-full rounded-3xl border-white/25 bg-white/92 text-neutral-950 shadow-[0_24px_64px_rgba(0,0,0,0.45)] backdrop-blur-2xl dark:border-white/15 dark:bg-neutral-950/85 dark:text-white">
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle className="text-2xl font-extrabold tracking-tight">
-            Sign in to Trippo
-          </CardTitle>
-          <Badge variant={supabaseReady ? 'success' : 'secondary'}>
-            {supabaseReady ? 'Cloud DB' : 'Local Sync'}
-          </Badge>
+  const isOverlay = variant === 'overlay';
+
+  const labelClass = isOverlay
+    ? 'mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/70'
+    : 'mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300';
+
+  const inputClass = isOverlay
+    ? 'h-10 rounded-lg border-white/20 bg-white/[0.06] text-white placeholder:text-white/40 focus-visible:border-emerald-400/80 focus-visible:bg-white/[0.1] focus-visible:ring-0'
+    : 'h-10 rounded-lg';
+
+  const content = (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2 border-b pb-3 border-current/10">
+        <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em]">
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
+          <span className={isOverlay ? 'text-white/75' : 'text-neutral-600 dark:text-neutral-300'}>
+            Instant Sign In
+          </span>
         </div>
-        <CardDescription>
-          Enter your name &amp; mobile number (no OTP) or continue with Gmail.
-        </CardDescription>
-      </CardHeader>
 
-      <CardContent className="space-y-4">
-        {/* Primary: Name & Mobile Number (No OTP) */}
-        <form onSubmit={handleMobileSubmit} className="space-y-3.5">
-          <div>
-            <label className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-              <User className="h-3.5 w-3.5" />
-              Your Name *
-            </label>
-            <Input
-              required
-              placeholder="e.g., Aman Sharma"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
+        <span
+          className={`font-mono text-[10px] uppercase tracking-widest ${
+            isOverlay
+              ? 'text-emerald-300/90'
+              : 'text-emerald-700 dark:text-emerald-400'
+          }`}
+        >
+          {supabaseReady ? 'Cloud DB' : 'Local Sync'}
+        </span>
+      </div>
 
+      {/* Mobile Form (No OTP) */}
+      <form onSubmit={handleMobileSubmit} className="space-y-3.5">
+        <div>
+          <label className={labelClass}>
+            <User className="h-3.5 w-3.5" />
+            Your Name *
+          </label>
+          <Input
+            required
+            placeholder="e.g., Aman Sharma"
+            pattern="[A-Za-z0-9 ]+"
+            title="Letters, numbers, and spaces only — no special characters"
+            value={name}
+            onChange={(e) =>
+              setName(e.target.value.replace(/[^A-Za-z0-9 ]/g, ''))
+            }
+            className={inputClass}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
-            <label className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            <label className={labelClass}>
               <Phone className="h-3.5 w-3.5" />
-              Mobile Number (No OTP) *
+              Mobile Number *
             </label>
             <Input
               required
               type="tel"
-              inputMode="tel"
-              placeholder="e.g., 9876543210"
+              inputMode="numeric"
+              maxLength={10}
+              minLength={10}
+              pattern="[0-9]{10}"
+              title="Enter a valid 10-digit mobile number"
+              placeholder="9876543210"
               value={mobileNo}
-              onChange={(e) => setMobileNo(e.target.value)}
-              className="font-mono"
+              onChange={(e) =>
+                setMobileNo(e.target.value.replace(/\D/g, '').slice(0, 10))
+              }
+              className={`font-mono ${inputClass}`}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-              UPI ID (Optional, for receiving settlements)
-            </label>
+            <label className={labelClass}>UPI ID (Optional)</label>
             <Input
-              placeholder="e.g., aman@okaxis"
+              placeholder="aman@okaxis"
+              pattern="[^\s@]+@[^\s@]+"
+              title="UPI ID must contain @ (e.g., aman@okaxis)"
               value={upiId}
-              onChange={(e) => setUpiId(e.target.value)}
-              className="font-mono"
+              onChange={(e) => setUpiId(e.target.value.replace(/\s/g, ''))}
+              className={`font-mono ${inputClass}`}
             />
           </div>
-
-          <Button
-            type="submit"
-            size="lg"
-            className="w-full"
-            disabled={submitting}
-          >
-            {submitting ? 'Signing in...' : 'Continue with Mobile'}
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-        </form>
-
-        {/* Clean Divider */}
-        <div className="relative py-1">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-neutral-200 dark:border-neutral-800" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase tracking-wider">
-            <span className="bg-white/95 px-3 font-semibold text-neutral-400 dark:bg-neutral-950/90">
-              or
-            </span>
-          </div>
         </div>
 
-        {/* Below Mobile: Continue with Gmail (Google logo) */}
-        <div className="space-y-3">
-          <Button
-            type="button"
-            size="lg"
-            variant="outline"
-            onClick={handleGmailClick}
-            disabled={submitting}
-            className="w-full border-neutral-300 bg-white font-bold text-neutral-950 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800"
-          >
-            <GoogleIcon />
-            <span>Continue with Gmail</span>
-          </Button>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={submitting}
+          className={
+            isOverlay
+              ? 'h-11 w-full rounded-full bg-white font-bold text-neutral-950 shadow-[0_12px_32px_rgba(0,0,0,0.4)] hover:bg-neutral-100'
+              : 'h-11 w-full rounded-full font-bold'
+          }
+        >
+          {submitting ? 'Signing in...' : 'Continue with Mobile'}
+          <ArrowRight className="h-4 w-4" />
+        </Button>
+      </form>
 
-          {!supabaseReady && showLocalGmail && (
-            <div className="space-y-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-800 dark:bg-neutral-900">
-              <div className="flex items-start gap-2 text-[11px] text-neutral-600 dark:text-neutral-400">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>
-                  Local Sandbox Mode active. Enter a Gmail address below to
-                  preview Gmail login locally:
-                </span>
-              </div>
-              <form onSubmit={handleLocalGmailSubmit} className="space-y-2.5">
-                <Input
-                  type="email"
-                  required
-                  placeholder="you@gmail.com"
-                  value={localGmail}
-                  onChange={(e) => setLocalGmail(e.target.value)}
-                />
-                <Input
-                  placeholder="Display Name (Optional)"
-                  value={localGmailName}
-                  onChange={(e) => setLocalGmailName(e.target.value)}
-                />
-                <Button type="submit" size="sm" className="w-full">
-                  Sign In Locally
-                </Button>
-              </form>
+      {/* Clean Translucent Hairline Divider */}
+      <div className="flex items-center gap-3 py-1">
+        <span
+          className={`h-px flex-1 ${
+            isOverlay
+              ? 'bg-white/15'
+              : 'bg-neutral-200 dark:bg-neutral-800'
+          }`}
+        />
+        <span
+          className={`font-mono text-[10px] uppercase tracking-[0.2em] ${
+            isOverlay ? 'text-white/45' : 'text-neutral-400'
+          }`}
+        >
+          or
+        </span>
+        <span
+          className={`h-px flex-1 ${
+            isOverlay
+              ? 'bg-white/15'
+              : 'bg-neutral-200 dark:bg-neutral-800'
+          }`}
+        />
+      </div>
+
+      {/* Gmail Sign-In Below Mobile */}
+      <div className="space-y-3">
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          onClick={handleGmailClick}
+          disabled={submitting}
+          className={
+            isOverlay
+              ? 'h-11 w-full rounded-full border-white/25 bg-white/[0.06] font-semibold text-white backdrop-blur-md hover:border-white/45 hover:bg-white/[0.14]'
+              : 'h-11 w-full rounded-full border-neutral-300 bg-white font-bold text-neutral-950 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800'
+          }
+        >
+          <GoogleIcon />
+          <span>Continue with Gmail</span>
+        </Button>
+
+        {!supabaseReady && showLocalGmail && (
+          <div
+            className={`space-y-3 border-l-2 pl-3.5 py-1 ${
+              isOverlay
+                ? 'border-emerald-400/75 text-white/80'
+                : 'border-teal-600 text-neutral-600 dark:text-neutral-300'
+            }`}
+          >
+            <div className="flex items-start gap-2 text-[11px]">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                Local Sandbox active. Enter any Gmail address to preview Gmail
+                sign-in locally:
+              </span>
             </div>
-          )}
-
-          <div className="flex items-start gap-2 rounded-xl bg-neutral-100/80 p-2.5 text-[11px] text-neutral-500 dark:bg-neutral-900/80 dark:text-neutral-400">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>
-              Your profile, saved UPI/bank details, and trips stay synced in the
-              database across sessions.
-            </span>
-          </div>
-        </div>
-
-        {showDemoShortcut && (
-          <div className="border-t border-neutral-200/80 pt-3.5 text-center dark:border-neutral-800">
-            <button
-              type="button"
-              onClick={handleDemoShortcut}
-              disabled={launchingDemo}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-800 hover:underline dark:text-neutral-200 cursor-pointer disabled:opacity-50"
-            >
-              <Compass className="h-3.5 w-3.5" />
-              {launchingDemo
-                ? 'Loading Rajasthan Demo...'
-                : 'Just evaluating? Launch Interactive Rajasthan Demo →'}
-            </button>
+            <form onSubmit={handleLocalGmailSubmit} className="space-y-2.5">
+              <Input
+                type="email"
+                required
+                placeholder="you@gmail.com"
+                value={localGmail}
+                onChange={(e) => setLocalGmail(e.target.value)}
+                className={inputClass}
+              />
+              <Input
+                placeholder="Display Name (Optional)"
+                value={localGmailName}
+                onChange={(e) => setLocalGmailName(e.target.value)}
+                className={inputClass}
+              />
+              <Button
+                type="submit"
+                size="sm"
+                className={
+                  isOverlay
+                    ? 'w-full rounded-full bg-white text-neutral-950 hover:bg-neutral-100'
+                    : 'w-full rounded-full'
+                }
+              >
+                Sign In Locally
+              </Button>
+            </form>
           </div>
         )}
-      </CardContent>
-    </Card>
+
+        <div
+          className={`flex items-start gap-2 pt-1 text-[11px] leading-relaxed ${
+            isOverlay
+              ? 'text-white/55'
+              : 'text-neutral-500 dark:text-neutral-400'
+          }`}
+        >
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+          <span>
+            No OTP delay. Your saved route stops, UPI details, and trips stay
+            synced across sessions.
+          </span>
+        </div>
+      </div>
+
+      {showDemoShortcut && (
+        <div
+          className={`border-t pt-3 text-center ${
+            isOverlay
+              ? 'border-white/15'
+              : 'border-neutral-200 dark:border-neutral-800'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={handleDemoShortcut}
+            disabled={launchingDemo}
+            className={`group relative inline-flex items-center gap-1.5 py-1 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+              isOverlay
+                ? 'text-white/85 hover:text-white'
+                : 'text-neutral-800 hover:text-neutral-950 dark:text-neutral-200 dark:hover:text-white'
+            }`}
+          >
+            <Compass className="h-3.5 w-3.5" />
+            <span>
+              {launchingDemo
+                ? 'Loading Rajasthan Demo...'
+                : 'Just exploring? Launch Rajasthan Demo'}
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 bottom-0 left-0 h-px bg-current opacity-30"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 bottom-0 left-0 h-px origin-left scale-x-0 bg-current transition-transform duration-300 ease-out group-hover:scale-x-100"
+            />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  if (isOverlay) {
+    return <div className="animate-fade-up w-full">{content}</div>;
+  }
+
+  return (
+    <div className="animate-fade-up relative w-full overflow-hidden border-y border-neutral-200 bg-white/95 px-5 py-7 text-neutral-950 shadow-xl backdrop-blur-2xl sm:px-7 dark:border-neutral-800 dark:bg-neutral-950/90 dark:text-white">
+      <div className="mb-4">
+        <h2 className="text-xl font-extrabold tracking-tight">
+          Sign in to Trippo
+        </h2>
+        <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+          Enter your name and mobile number (no OTP) or continue with Gmail.
+        </p>
+      </div>
+      {content}
+    </div>
   );
 }
 
@@ -299,11 +424,11 @@ function GoogleIcon() {
       />
       <path
         fill="#FBBC05"
-        d="M12 21.7c2.5 0 4.7-.8 6.2-2.3l-2.9-2.4c-.8.6-1.9 1-3.3 1-2.5 0-4.6-1.7-5.4-4l-3.2 2.5C4.8 19.5 8.1 21.7 12 21.7z"
+        d="M12 21.7c2.6 0 4.8-.9 6.4-2.4l-3-2.3c-.8.6-1.9 1-3.4 1-2.5 0-4.6-1.7-5.4-4l-3.2 2.5C5 19.7 8.3 21.7 12 21.7z"
       />
       <path
         fill="#4285F4"
-        d="M21.3 12.2c0-.6-.1-1.2-.2-1.8H12v3.9h5.4c-.3 1.3-1.1 2.4-2.1 3.1l2.9 2.4c1.7-1.6 3.1-4 3.1-7.6z"
+        d="M21.3 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4c-.3 1.3-1 2.4-2 3.1l3 2.3c1.8-1.6 2.9-4.1 2.9-7.3z"
       />
     </svg>
   );

@@ -100,7 +100,7 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+          <label className="mb-1.5 block text-xs font-semibold text-white/75">
             Trip Name *
           </label>
           <Input
@@ -113,8 +113,8 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-slate-700">
-              <MapPin className="h-3.5 w-3.5 text-teal-700" />
+            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+              <MapPin className="h-3.5 w-3.5 text-emerald-300" />
               Origin *
             </label>
             <Input
@@ -125,8 +125,8 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
             />
           </div>
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-slate-700">
-              <MapPin className="h-3.5 w-3.5 text-orange-600" />
+            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+              <MapPin className="h-3.5 w-3.5 text-amber-300" />
               Destination *
             </label>
             <Input
@@ -140,8 +140,8 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-slate-700">
-              <Calendar className="h-3.5 w-3.5 text-slate-500" />
+            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+              <Calendar className="h-3.5 w-3.5 text-white/50" />
               Start Date *
             </label>
             <Input
@@ -152,8 +152,8 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
             />
           </div>
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-slate-700">
-              <Calendar className="h-3.5 w-3.5 text-slate-500" />
+            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+              <Calendar className="h-3.5 w-3.5 text-white/50" />
               End Date *
             </label>
             <Input
@@ -167,7 +167,7 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-white/75">
               Base Currency
             </label>
             <Select
@@ -182,8 +182,8 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
             </Select>
           </div>
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-slate-700">
-              <Plane className="h-3.5 w-3.5 text-slate-500" />
+            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+              <Plane className="h-3.5 w-3.5 text-white/50" />
               Initial Travel Mode
             </label>
             <Select
@@ -199,14 +199,14 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
-            <User className="h-3.5 w-3.5 text-teal-700" />
+        <div className="border-l-2 border-emerald-400/75 bg-white/[0.04] p-3.5 space-y-3">
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white/75">
+            <User className="h-3.5 w-3.5 text-emerald-300" />
             Your Trip Profile (Admin)
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">
+              <label className="mb-1 block text-xs font-medium text-white/65">
                 Your Name *
               </label>
               <Input
@@ -217,7 +217,7 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">
+              <label className="mb-1 block text-xs font-medium text-white/65">
                 UPI ID (Optional, for QR payback)
               </label>
               <Input

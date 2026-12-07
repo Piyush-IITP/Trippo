@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-neutral-800 dark:bg-[#111318]',
+        'relative rounded-2xl border border-white/15 bg-black/45 text-white backdrop-blur-2xl shadow-[0_14px_40px_rgba(0,0,0,0.35)] print:border-slate-200 print:bg-white print:text-slate-900',
         className
       )}
       {...props}
@@ -35,7 +35,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        'text-base font-bold tracking-tight text-neutral-950 dark:text-neutral-100',
+        'text-base font-bold tracking-tight text-white print:text-slate-900',
         className
       )}
       {...props}
@@ -49,7 +49,7 @@ export function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn('text-sm text-neutral-500 dark:text-neutral-400', className)}
+      className={cn('text-xs sm:text-sm text-white/65 print:text-slate-500', className)}
       {...props}
     />
   );
