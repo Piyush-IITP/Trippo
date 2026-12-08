@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { toast } from 'sonner';
-import { BrandLogo } from '@/components/BrandLogo';
 import { CreateTripModal } from '@/components/CreateTripModal';
 import { Footer } from '@/components/Footer';
 import { JourneyBackground } from '@/components/JourneyBackground';
@@ -138,18 +137,9 @@ export default function LandingPage() {
             ) : (
               /* Signed-In Full-Page Hero with Frosted Glass Action Bar */
               <section className="flex min-h-[62vh] flex-col justify-center space-y-8 py-6">
-                <div className="animate-fade-up inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-md">
-                  <BrandLogo className="h-4 w-4" />
+                <div className="animate-fade-up inline-flex w-fit items-center rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-md">
                   <span>
-                    {profile
-                      ? `Welcome back, ${profile.display_name}${
-                          profile.mobile_no
-                            ? ` · ${profile.mobile_no}`
-                            : profile.email
-                              ? ` · ${profile.email}`
-                              : ''
-                        }`
-                      : 'Trippo'}
+                    {profile ? `Welcome, ${profile.display_name}` : 'Trippo'}
                   </span>
                 </div>
 

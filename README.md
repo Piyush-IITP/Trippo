@@ -1,7 +1,7 @@
 # Trippo — Plan every stop. Split every rupee.
 
-**Live URL:** [https://trippo-split.vercel.app](https://trippo-split.vercel.app) (update with your active deployment URL)  
-**Interactive 1-Click Demo:** `/trips/11111111-1111-4111-8111-111111111111` (Invite Code: `RAJASTHAN6`)
+**Live App URL:** [https://trippo-split.vercel.app](https://trippo-split.vercel.app)  
+**Interactive 1-Click Demo:** [https://trippo-split.vercel.app/trips/11111111-1111-4111-8111-111111111111](https://trippo-split.vercel.app/trips/11111111-1111-4111-8111-111111111111) (Invite Code: `RAJASTHAN6`)
 
 ---
 
@@ -180,7 +180,7 @@ All repository visual assets are compressed under **150 KB** (`public/images/`):
 - [`public/images/dest-rajasthan.webp`](public/images/dest-rajasthan.webp) _(120.8 KB)_ — Featured **Royal Rajasthan Roadtrip** card (`RAJASTHAN6`).
 - [`public/images/dest-coastal.webp`](public/images/dest-coastal.webp) _(138.6 KB)_ — Custom itinerary card for coastal & multi-modal routes.
 
-_(Launch the 1-click demo `/trips/11111111-1111-4111-8111-111111111111` to inspect the live interactive Route Map, Expense Ledger, Late-Joiner Breakdown, and Settlement Analytics screens.)_
+_(Launch the live 1-click demo at [https://trippo-split.vercel.app/trips/11111111-1111-4111-8111-111111111111](https://trippo-split.vercel.app/trips/11111111-1111-4111-8111-111111111111) to inspect the interactive Route Map, Expense Ledger, Late-Joiner Breakdown, and Settlement Analytics screens.)_
 
 ---
 
