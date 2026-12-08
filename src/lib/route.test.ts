@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  estimateLegTravel,
   insertStopInRoute,
   removeStopFromRoute,
   reorderRouteStops,
@@ -46,7 +47,9 @@ describe('Route Engine', () => {
       next_leg_mode: 'car',
     });
 
-    expect(updated.map((s) => [s.stop_order, s.name, s.travel_mode_from_prev])).toEqual([
+    expect(
+      updated.map((s) => [s.stop_order, s.name, s.travel_mode_from_prev])
+    ).toEqual([
       [0, 'Delhi', null],
       [1, 'Jaipur', 'train'],
       [2, 'Ajmer', 'car'],
@@ -65,7 +68,9 @@ describe('Route Engine', () => {
 
   it('reorders stops and guarantees origin always has null travel_mode_from_prev', () => {
     const reordered = reorderRouteStops(initialStops, ['s1', 's0', 's2', 's3']);
-    expect(reordered.map((s) => [s.stop_order, s.id, s.travel_mode_from_prev])).toEqual([
+    expect(
+      reordered.map((s) => [s.stop_order, s.id, s.travel_mode_from_prev])
+    ).toEqual([
       [0, 's1', null],
       [1, 's0', 'car'],
       [2, 's2', 'car'],
@@ -80,5 +85,21 @@ describe('Route Engine', () => {
       [1, 'Pushkar'],
       [2, 'Udaipur'],
     ]);
+  });
+
+  it('estimates deterministic distance and mode durations across car, train, and flight', () => {
+    const delhi = { lat: 28.6139, lng: 77.209 };
+    const jaipur = { lat: 26.9124, lng: 75.7873 };
+    const mumbai = { lat: 19.076, lng: 72.8777 };
+
+    const carEst = estimateLegTravel(delhi, jaipur, 'car');
+    const trainEst = estimateLegTravel(delhi, jaipur, 'train');
+    const flightEst = estimateLegTravel(delhi, mumbai, 'flight');
+
+    expect(carEst).not.toBeNull();
+    expect(trainEst).not.toBeNull();
+    expect(flightEst).not.toBeNull();
+    expect(trainEst!.durationMinutes).toBeLessThan(carEst!.durationMinutes);
+    expect(flightEst!.durationMinutes).toBeGreaterThanOrEqual(120); // 2h airport overhead included
   });
 });
