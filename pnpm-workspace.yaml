@@ -1,2 +1,4 @@
 allowBuilds:
   protobufjs: false
+overrides:
+  postcss: '>=8.5.23'

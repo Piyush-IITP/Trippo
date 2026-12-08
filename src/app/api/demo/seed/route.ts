@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createRajasthanDemoBundle, DEMO_TRIP_ID } from '@/lib/demo-data';
+import { logger } from '@/lib/logger';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 async function seedDemoIntoSupabase(reset: boolean) {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return { seededInDb: false, reason: 'not_configured' as const };
+  if (!supabase)
+    return { seededInDb: false, reason: 'not_configured' as const };
 
   const bundle = createRajasthanDemoBundle();
 
@@ -20,7 +23,32 @@ async function seedDemoIntoSupabase(reset: boolean) {
       return { seededInDb: false, reason: fetchErr.message };
     }
     if (existing) {
-      return { seededInDb: true, alreadyExisted: true };
+      const [{ count: splitCount }, { count: activityCount }] =
+        await Promise.all([
+          supabase
+            .from('expense_splits')
+            .select('id', { count: 'exact', head: true })
+            .in(
+              'expense_id',
+              bundle.expenses.map((e) => e.id)
+            ),
+          supabase
+            .from('trip_activities')
+            .select('id', { count: 'exact', head: true })
+            .eq('trip_id', DEMO_TRIP_ID),
+        ]);
+
+      const expectedSplits = bundle.expenses.reduce(
+        (sum, exp) => sum + exp.splits.length,
+        0
+      );
+
+      if ((splitCount ?? 0) >= expectedSplits && (activityCount ?? 0) > 0) {
+        return { seededInDb: true, alreadyExisted: true };
+      }
+
+      // Auto-heal incomplete demo rows (e.g. failed legacy split IDs or missing activity logs)
+      await supabase.from('trips').delete().eq('id', DEMO_TRIP_ID);
     }
   } else {
     // Clean reset of demo trip (cascades to members, stops, expenses, splits, activities)
@@ -33,7 +61,23 @@ async function seedDemoIntoSupabase(reset: boolean) {
   const { error: memErr } = await supabase
     .from('trip_members')
     .upsert(bundle.members);
-  if (memErr) return { seededInDb: false, reason: memErr.message };
+  if (memErr) {
+    // Fallback if Supabase DB hasn't run the bank_* column upgrade yet
+    const legacyMembers = bundle.members.map((m) => {
+      const copy = { ...m };
+      delete copy.bank_account_name;
+      delete copy.bank_name;
+      delete copy.bank_account_number;
+      delete copy.bank_ifsc;
+      return copy;
+    });
+    const { error: fallbackMemErr } = await supabase
+      .from('trip_members')
+      .upsert(legacyMembers);
+    if (fallbackMemErr) {
+      return { seededInDb: false, reason: fallbackMemErr.message };
+    }
+  }
 
   const { error: stopErr } = await supabase
     .from('route_stops')
@@ -44,7 +88,9 @@ async function seedDemoIntoSupabase(reset: boolean) {
     void _splits;
     return rest;
   });
-  const { error: expErr } = await supabase.from('expenses').upsert(expensesRows);
+  const { error: expErr } = await supabase
+    .from('expenses')
+    .upsert(expensesRows);
   if (expErr) return { seededInDb: false, reason: expErr.message };
 
   const splitRows = bundle.expenses.flatMap((e) => e.splits);
@@ -62,6 +108,14 @@ async function seedDemoIntoSupabase(reset: boolean) {
 }
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit(`demo-seed:${getClientIp(request)}`, 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many demo seed requests' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const reset = searchParams.get('reset') === 'true';
   const bundle = createRajasthanDemoBundle();
@@ -92,9 +146,10 @@ export async function POST(request: Request) {
       bundle,
     });
   } catch (err) {
+    logger.error('demo seed fallback', err);
     return NextResponse.json({
       mode: 'local',
-      fallbackReason: err instanceof Error ? err.message : 'Unknown error',
+      fallbackReason: 'Fallback to local demo dataset',
       reset,
       bundle,
     });

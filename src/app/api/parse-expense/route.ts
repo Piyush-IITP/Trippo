@@ -2,7 +2,9 @@ import { GoogleGenAI } from '@google/genai';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { toMinorUnits } from '@/lib/finance';
+import { logger } from '@/lib/logger';
 import { parseExpenseDeterministic } from '@/lib/nl-parser';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import type { ExpenseCategory, SplitType, TripMember } from '@/lib/types';
 
 const RequestSchema = z.object({
@@ -41,6 +43,18 @@ const GeminiParsedSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit(
+    `parse-expense:${getClientIp(request)}`,
+    25,
+    60_000
+  );
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Rate limit exceeded. Please try again shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -160,7 +174,8 @@ export async function POST(request: Request) {
           source: 'gemini',
         });
       }
-    } catch {
+    } catch (err) {
+      logger.warn('parse-expense Gemini fallback', err);
       // Fall back cleanly to deterministic parser below
     }
   }

@@ -51,6 +51,7 @@ create table if not exists trips (
   start_date date not null,
   end_date date not null,
   base_currency text not null default 'INR',
+  timezone text not null default 'Asia/Kolkata',
   join_code text unique not null,
   status text not null default 'active' check (status in ('active', 'closed')),
   is_demo boolean not null default false,
@@ -71,6 +72,10 @@ create table if not exists trip_members (
   upi_id text,
   upi_number text,
   upi_qr_data text,
+  bank_account_name text,
+  bank_name text,
+  bank_account_number text,
+  bank_ifsc text,
   role text not null default 'member' check (role in ('admin', 'member')),
   joined_at timestamptz not null default now(),
   left_at timestamptz, -- null means still active on trip
@@ -78,6 +83,14 @@ create table if not exists trip_members (
   unique (trip_id, user_id),
   unique (trip_id, profile_id)
 );
+
+-- Idempotent trip_members column upgrades
+alter table trip_members add column if not exists upi_number text;
+alter table trip_members add column if not exists upi_qr_data text;
+alter table trip_members add column if not exists bank_account_name text;
+alter table trip_members add column if not exists bank_name text;
+alter table trip_members add column if not exists bank_account_number text;
+alter table trip_members add column if not exists bank_ifsc text;
 
 create table if not exists route_stops (
   id uuid primary key default uuid_generate_v4(),
@@ -105,7 +118,7 @@ create table if not exists expenses (
   category text not null check (category in ('stay', 'food', 'transport', 'activities', 'shopping', 'other')),
   expense_date timestamptz not null,
   paid_by_member_id uuid not null references trip_members(id),
-  split_type text not null check (split_type in ('equal', 'exact')),
+  split_type text not null check (split_type in ('equal', 'exact', 'shares', 'percent')),
   is_fixed_cost boolean not null default false,
   override_ineligible boolean not null default false,
   created_by_member_id uuid references trip_members(id),
@@ -129,12 +142,46 @@ create table if not exists trip_activities (
   created_at timestamptz not null default now()
 );
 
--- Idempotent column upgrades if upgrading from an earlier 001 schema
+-- Idempotent column & constraint upgrades if upgrading from an earlier 001 schema
 alter table trips add column if not exists owner_profile_id uuid references app_profiles(id) on delete set null;
+alter table trips add column if not exists timezone text not null default 'Asia/Kolkata';
 alter table trip_members add column if not exists profile_id uuid references app_profiles(id) on delete set null;
 alter table trip_members add column if not exists mobile_no text;
 alter table trip_members add column if not exists upi_number text;
 alter table trip_members add column if not exists upi_qr_data text;
+
+do $$
+begin
+  alter table expenses drop constraint if exists expenses_split_type_check;
+  alter table expenses add constraint expenses_split_type_check
+    check (split_type in ('equal', 'exact', 'shares', 'percent'));
+exception when others then
+  null;
+end $$;
+
+-- Server-side lock on closed trips (still permits [Settlement] payments & reopening)
+create or replace function block_if_closed() returns trigger as $$
+declare
+  v_status text;
+begin
+  select status into v_status from trips where id = coalesce(new.trip_id, old.trip_id);
+  if v_status = 'closed' then
+    if tg_table_name = 'expenses' and coalesce(new.title, old.title, '') like '[Settlement] %' then
+      return coalesce(new, old);
+    end if;
+    raise exception 'Trip is closed. Reopen trip to modify expenses or stops.';
+  end if;
+  return coalesce(new, old);
+end;
+$$ language plpgsql;
+
+drop trigger if exists expenses_lock on expenses;
+create trigger expenses_lock before insert or update or delete on expenses
+  for each row execute function block_if_closed();
+
+drop trigger if exists route_stops_lock on route_stops;
+create trigger route_stops_lock before insert or update or delete on route_stops
+  for each row execute function block_if_closed();
 
 do $$
 begin
@@ -154,6 +201,7 @@ create index if not exists idx_trip_members_profile on trip_members(profile_id);
 create index if not exists idx_route_stops_trip_order on route_stops(trip_id, stop_order);
 create index if not exists idx_expenses_trip_date on expenses(trip_id, expense_date desc);
 create index if not exists idx_expense_splits_expense on expense_splits(expense_id);
+create index if not exists idx_expense_splits_member on expense_splits(member_id);
 create index if not exists idx_trip_activities_trip on trip_activities(trip_id, created_at desc);
 
 -- ============================================================================
@@ -227,6 +275,33 @@ stable
 set search_path = public
 as $$
   select is_trip_accessible_for(target_trip_id, null);
+$$;
+
+create or replace function is_trip_admin_for(target_trip_id uuid, p_profile_id uuid default null)
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from trips t
+    where t.id = target_trip_id
+      and (
+        t.is_demo = true
+        or (auth.uid() is not null and t.created_by = auth.uid())
+        or (p_profile_id is not null and t.owner_profile_id = p_profile_id)
+        or exists (
+          select 1 from trip_members tm
+          where tm.trip_id = target_trip_id
+            and tm.role = 'admin'
+            and (
+              (auth.uid() is not null and tm.user_id = auth.uid())
+              or (p_profile_id is not null and tm.profile_id = p_profile_id)
+            )
+        )
+      )
+  );
 $$;
 
 -- Trips policies
@@ -396,14 +471,18 @@ begin
   where id = v_existing.id
   returning * into v_updated;
 
-  -- Sync identity & UPI payout details across existing trip memberships
+  -- Sync identity, UPI & bank payout details across existing trip memberships
   update trip_members
   set display_name = v_updated.display_name,
       email = coalesce(v_updated.email, email),
       mobile_no = coalesce(v_updated.mobile_no, mobile_no),
       upi_id = coalesce(v_updated.upi_id, upi_id),
       upi_number = coalesce(v_updated.upi_number, upi_number),
-      upi_qr_data = coalesce(v_updated.upi_qr_data, upi_qr_data)
+      upi_qr_data = coalesce(v_updated.upi_qr_data, upi_qr_data),
+      bank_account_name = coalesce(v_updated.bank_account_name, bank_account_name),
+      bank_name = coalesce(v_updated.bank_name, bank_name),
+      bank_account_number = coalesce(v_updated.bank_account_number, bank_account_number),
+      bank_ifsc = coalesce(v_updated.bank_ifsc, bank_ifsc)
   where profile_id = v_updated.id
      or (v_updated.auth_user_id is not null and user_id = v_updated.auth_user_id);
 
@@ -510,14 +589,18 @@ begin
   where id = v_existing.id
   returning * into v_updated;
 
-  -- Sync identity & UPI payout details across existing trip memberships
+  -- Sync identity, UPI & bank payout details across existing trip memberships
   update trip_members
   set display_name = v_updated.display_name,
       email = coalesce(v_updated.email, email),
       mobile_no = coalesce(v_updated.mobile_no, mobile_no),
       upi_id = coalesce(v_updated.upi_id, upi_id),
       upi_number = coalesce(v_updated.upi_number, upi_number),
-      upi_qr_data = coalesce(v_updated.upi_qr_data, upi_qr_data)
+      upi_qr_data = coalesce(v_updated.upi_qr_data, upi_qr_data),
+      bank_account_name = coalesce(v_updated.bank_account_name, bank_account_name),
+      bank_name = coalesce(v_updated.bank_name, bank_name),
+      bank_account_number = coalesce(v_updated.bank_account_number, bank_account_number),
+      bank_ifsc = coalesce(v_updated.bank_ifsc, bank_ifsc)
   where profile_id = v_updated.id
      or (v_updated.auth_user_id is not null and user_id = v_updated.auth_user_id);
 
@@ -641,9 +724,15 @@ declare
   v_valid_profile_id uuid := null;
   v_upi_number text := null;
   v_upi_qr text := null;
+  v_bank_account_name text := null;
+  v_bank_name text := null;
+  v_bank_account_number text := null;
+  v_bank_ifsc text := null;
 begin
   if p_profile_id is not null then
-    select id, upi_number, upi_qr_data into v_valid_profile_id, v_upi_number, v_upi_qr from app_profiles where id = p_profile_id;
+    select id, upi_number, upi_qr_data, bank_account_name, bank_name, bank_account_number, bank_ifsc
+    into v_valid_profile_id, v_upi_number, v_upi_qr, v_bank_account_name, v_bank_name, v_bank_account_number, v_bank_ifsc
+    from app_profiles where id = p_profile_id;
   end if;
 
   if v_uid is null and v_valid_profile_id is null then
@@ -654,8 +743,18 @@ begin
   values (p_name, p_origin, p_destination, p_start_date, p_end_date, coalesce(p_base_currency, 'INR'), upper(p_join_code), v_uid, v_valid_profile_id)
   returning id into v_trip_id;
 
-  insert into trip_members (trip_id, user_id, profile_id, display_name, email, mobile_no, upi_id, upi_number, upi_qr_data, role, joined_at, is_active)
-  values (v_trip_id, v_uid, v_valid_profile_id, p_creator_name, p_creator_email, p_creator_mobile, p_creator_upi, v_upi_number, v_upi_qr, 'admin', now(), true);
+  insert into trip_members (
+    trip_id, user_id, profile_id, display_name, email, mobile_no,
+    upi_id, upi_number, upi_qr_data,
+    bank_account_name, bank_name, bank_account_number, bank_ifsc,
+    role, joined_at, is_active
+  )
+  values (
+    v_trip_id, v_uid, v_valid_profile_id, p_creator_name, p_creator_email, p_creator_mobile,
+    p_creator_upi, v_upi_number, v_upi_qr,
+    v_bank_account_name, v_bank_name, v_bank_account_number, v_bank_ifsc,
+    'admin', now(), true
+  );
 
   insert into route_stops (trip_id, name, stop_order, travel_mode_from_prev, notes)
   values
@@ -691,14 +790,23 @@ declare
   v_valid_profile_id uuid := null;
   v_upi_number text := null;
   v_upi_qr text := null;
+  v_bank_account_name text := null;
+  v_bank_name text := null;
+  v_bank_account_number text := null;
+  v_bank_ifsc text := null;
 begin
   select * into v_trip from trips where upper(join_code) = upper(trim(p_join_code));
   if not found then
     raise exception 'Trip not found for join code %', p_join_code;
   end if;
+  if v_trip.status = 'closed' then
+    raise exception 'This trip is closed and no longer accepts new members';
+  end if;
 
   if p_profile_id is not null then
-    select id, upi_number, upi_qr_data into v_valid_profile_id, v_upi_number, v_upi_qr from app_profiles where id = p_profile_id;
+    select id, upi_number, upi_qr_data, bank_account_name, bank_name, bank_account_number, bank_ifsc
+    into v_valid_profile_id, v_upi_number, v_upi_qr, v_bank_account_name, v_bank_name, v_bank_account_number, v_bank_ifsc
+    from app_profiles where id = p_profile_id;
   end if;
 
   if v_uid is not null then
@@ -715,8 +823,18 @@ begin
     end if;
   end if;
 
-  insert into trip_members (trip_id, user_id, profile_id, display_name, email, mobile_no, upi_id, upi_number, upi_qr_data, role, joined_at, is_active)
-  values (v_trip.id, v_uid, v_valid_profile_id, trim(p_display_name), p_email, p_mobile_no, p_upi_id, v_upi_number, v_upi_qr, 'member', now(), true)
+  insert into trip_members (
+    trip_id, user_id, profile_id, display_name, email, mobile_no,
+    upi_id, upi_number, upi_qr_data,
+    bank_account_name, bank_name, bank_account_number, bank_ifsc,
+    role, joined_at, is_active
+  )
+  values (
+    v_trip.id, v_uid, v_valid_profile_id, trim(p_display_name), p_email, p_mobile_no,
+    p_upi_id, v_upi_number, v_upi_qr,
+    v_bank_account_name, v_bank_name, v_bank_account_number, v_bank_ifsc,
+    'member', now(), true
+  )
   returning * into v_member;
 
   insert into trip_activities (trip_id, actor_name, action)
@@ -894,6 +1012,9 @@ begin
   if not is_trip_accessible_for(p_trip_id, p_profile_id) then
     raise exception 'Not authorized to modify expenses on this trip';
   end if;
+  if coalesce(p_override_ineligible, false) and not is_trip_admin_for(p_trip_id, p_profile_id) then
+    raise exception 'Only trip admins can override eligibility rules';
+  end if;
 
   if p_amount_minor <= 0 then
     raise exception 'Expense amount must be strictly positive';
@@ -965,8 +1086,8 @@ security definer
 set search_path = public
 as $$
 begin
-  if not is_trip_accessible_for(p_trip_id, p_profile_id) then
-    raise exception 'Not authorized';
+  if not is_trip_admin_for(p_trip_id, p_profile_id) then
+    raise exception 'Only trip admins can close or reopen a trip';
   end if;
   update trips set status = p_status, updated_at = now() where id = p_trip_id;
   insert into trip_activities (trip_id, actor_name, action)
@@ -1066,12 +1187,22 @@ begin
   if not is_trip_accessible_for(p_trip_id, p_profile_id) then
     raise exception 'Not authorized';
   end if;
+  if (p_patch ? 'role' or p_patch ? 'left_at' or p_patch ? 'is_active')
+     and not is_trip_admin_for(p_trip_id, p_profile_id) then
+    raise exception 'Only trip admins can change member roles or departure status';
+  end if;
 
   update trip_members
   set role = coalesce(p_patch->>'role', role),
       left_at = case when p_patch ? 'left_at' then (p_patch->>'left_at')::timestamptz else left_at end,
       is_active = case when p_patch ? 'is_active' then (p_patch->>'is_active')::boolean else is_active end,
       upi_id = case when p_patch ? 'upi_id' then p_patch->>'upi_id' else upi_id end,
+      upi_number = case when p_patch ? 'upi_number' then p_patch->>'upi_number' else upi_number end,
+      upi_qr_data = case when p_patch ? 'upi_qr_data' then p_patch->>'upi_qr_data' else upi_qr_data end,
+      bank_account_name = case when p_patch ? 'bank_account_name' then p_patch->>'bank_account_name' else bank_account_name end,
+      bank_name = case when p_patch ? 'bank_name' then p_patch->>'bank_name' else bank_name end,
+      bank_account_number = case when p_patch ? 'bank_account_number' then p_patch->>'bank_account_number' else bank_account_number end,
+      bank_ifsc = case when p_patch ? 'bank_ifsc' then p_patch->>'bank_ifsc' else bank_ifsc end,
       joined_at = case when p_patch ? 'joined_at' then (p_patch->>'joined_at')::timestamptz else joined_at end,
       display_name = coalesce(p_patch->>'display_name', display_name)
   where id = p_member_id and trip_id = p_trip_id;
@@ -1124,3 +1255,6 @@ grant execute on all functions in schema public to anon, authenticated;
 
 -- Refresh PostgREST schema cache immediately so new RPCs work without delay
 notify pgrst, 'reload schema';
+
+-- RLS Verification Audit Query (must return 0 rows):
+-- select tablename, rowsecurity from pg_tables where schemaname = 'public' and rowsecurity = false;
