@@ -1,7 +1,7 @@
 # Trippo — Plan every stop. Split every rupee.
 
 **Live App URL:** [https://trippo-split.vercel.app](https://trippo-split.vercel.app)  
-**Interactive 1-Click Demo:** [https://trippo-split.vercel.app/trips/11111111-1111-4111-8111-111111111111](https://trippo-split.vercel.app/trips/11111111-1111-4111-8111-111111111111) (Invite Code: `RAJASTHAN6`)
+**Interactive 1-Click Demo:** [https://trippo-split.vercel.app/trips/11111111-1111-4111-8111-111111111111](https://trippo-split.vercel.app/trips/11111111-1111-4111-8111-111111111111)
 
 ---
 
