@@ -65,7 +65,7 @@ Full requirement-by-requirement code and test mapping lives in [`docs/REQUIREMEN
 
 ```mermaid
 flowchart LR
-  UI["Client UI (Next.js App Router, React 19, Tailwind)"] -->|"Validates & mutates"| Store["Unified Data Access Layer (src/lib/trip-store.ts)"]
+  UI["Client UI (Next.js App Router, React 19, Tailwind)"] -->|"Validates & mutates"| Store["Unified Data Access Layer (src/lib/trip-store.ts → src/lib/store/*)"]
   Store -->|"Deterministic math"| Finance["Pure Finance & Route Engines (src/lib/finance.ts, route.ts)"]
   Store -->|"Cloud mode (RLS + Realtime)"| Supabase["PostgreSQL + Row-Level Security + Atomic RPCs"]
   Store -->|"Zero-config demo fallback"| Sandbox["Local Storage + BroadcastChannel Sync"]
@@ -151,7 +151,7 @@ pnpm test:coverage  # V8 coverage report across src/lib/**
 Latest verified test run (`pnpm test:coverage`):
 
 - **6 test files, 34 tests passing** (unit specs + 200-trial `fast-check` property invariants + React Testing Library validation/keyboard reorder/autocomplete tests + `axe-core` zero serious/critical violation checks).
-- **Observed V8 Coverage across `src/lib/**`:** **90.78% Statements · 76.37% Branches · 97.14% Functions · 93.48% Lines** (`finance.ts`: `92.56%` stmts / `93.0%` lines; `route.ts`: `84.61%` stmts / `86.95%` lines; `geocoding.ts`: `92.85%` stmts; `demo-data.ts`: `100%`; `nl-parser.ts`: `92.59%` stmts).
+- **Observed V8 Coverage across `src/lib/**`:** **90.78% Statements · 76.37% Branches · 97.14% Functions · 93.48% Lines** (`finance.ts`: `92.56%` stmts / `93%` lines; `route.ts`: `84.61%` stmts / `86.95%` lines; `geocoding.ts`: `92.72%` stmts; `places-catalog.ts`: `100%`; `demo-data.ts`: `100%`; `nl-parser.ts`: `92.59%` stmts).
 - Continuous integration runs lint, type-check, and coverage automatically via [`.github/workflows/test.yml`](.github/workflows/test.yml).
 
 ---

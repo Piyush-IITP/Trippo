@@ -1,6 +1,7 @@
 'use client';
 
 import { Wifi, WifiOff } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
@@ -162,13 +163,15 @@ export function Navbar({
                 title={`${profile.display_name} · Profile & Avatar`}
                 className="btn-tactile relative inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-cyan-400/85 bg-[#061824]/85 p-0.5 backdrop-blur-md shadow-[0_0_16px_rgba(34,211,238,0.32),inset_0_0_10px_rgba(34,211,238,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.55)] active:scale-95"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={
                     profile.avatar_data ||
                     getDefaultAvatarForName(profile.display_name)
                   }
                   alt={profile.display_name}
+                  width={40}
+                  height={40}
+                  unoptimized
                   className="h-full w-full rounded-full object-cover"
                 />
                 <span

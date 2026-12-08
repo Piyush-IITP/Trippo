@@ -15,6 +15,7 @@ export default defineConfig({
       include: ['src/lib/**/*.ts'],
       exclude: [
         'src/lib/supabase/**',
+        'src/lib/store/**',
         'src/lib/trip-store.ts',
         'src/lib/types.ts',
         'src/lib/*.test.ts',

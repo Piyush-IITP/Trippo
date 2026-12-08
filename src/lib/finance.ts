@@ -72,12 +72,15 @@ export function toMinorUnits(input: string | number): number {
   return isNegative ? -minor : minor;
 }
 
+/** Converts integer minor units (paise/cents) back to floating currency units for display. */
 export function fromMinorUnits(minor: number): number {
   return minor / 100;
 }
 
+/** Default IANA timezone used when a trip omits an explicit timezone. */
 export const DEFAULT_TRIP_TIMEZONE = 'Asia/Kolkata';
 
+/** Computes a YYYY-MM-DD calendar day key in the trip's timezone for fair day-level split rules. */
 export function dayKey(
   d: Date | string,
   tz: string = DEFAULT_TRIP_TIMEZONE
@@ -94,6 +97,7 @@ export function dayKey(
   }
 }
 
+/** Returns true if a member is active on the expense calendar day (inclusive leave day). */
 export function isPresentOnDay(
   member: TripMember,
   expenseDateInput: Date | string,
@@ -490,12 +494,15 @@ export function countNaiveDebtEdges(expenses: ExpenseWithSplits[]): number {
   return edges.size;
 }
 
+/** Title prefix identifying recorded direct settlement transfers excluded from trip spend totals. */
 export const SETTLEMENT_TITLE_PREFIX = '[Settlement] ';
 
+/** Returns true if an expense entry records a settlement payout rather than actual spending. */
 export function isSettlementExpense(expense: { title: string }): boolean {
   return expense.title.startsWith(SETTLEMENT_TITLE_PREFIX);
 }
 
+/** Computes aggregate totals, category breakdown, daily spend progression, net balances, and minimal transfers. */
 export function computeTripAnalytics(
   members: TripMember[],
   expenses: ExpenseWithSplits[]
@@ -615,6 +622,7 @@ export interface BalanceExplanation {
   adminOverrideCount: number;
 }
 
+/** Generates an itemized breakdown explaining how each expense impacts a member's net balance. */
 export function explainBalance(
   memberId: string,
   expenses: ExpenseWithSplits[],

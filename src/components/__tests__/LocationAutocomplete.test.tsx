@@ -78,9 +78,11 @@ describe('LocationAutocompleteInput Suggestions & Accessibility', () => {
     expect(onValueChange).toHaveBeenCalledWith('Jaipur');
     expect(lookupFallbackCoords('Jaipur')?.lat).toBeCloseTo(26.91, 1);
 
-    // Re-open and run axe-core accessibility audit on listbox + combobox
+    // Re-open, wait for debounced remote fetch to settle cleanly inside test, then audit axe-core
     fireEvent.focus(input);
     await screen.findByRole('listbox');
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByText('Jaipur')).toBeInTheDocument());
     const results = await axe.run(document.body);
     const serious = results.violations.filter(
       (v) => v.impact === 'serious' || v.impact === 'critical'

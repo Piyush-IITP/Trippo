@@ -1,6 +1,7 @@
 'use client';
 
 import { Upload } from 'lucide-react';
+import Image from 'next/image';
 import * as React from 'react';
 import { getDefaultAvatarForName, PRESET_AVATARS } from '@/lib/avatars';
 import { Button } from './ui/button';
@@ -51,10 +52,11 @@ export function AvatarPickerModal({
                     : 'ring-1 ring-white/20 hover:ring-cyan-300/75'
                 }`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={src}
                   alt={`Avatar preset ${i + 1}`}
+                  width={96}
+                  height={96}
                   className="h-full w-full rounded-full object-cover"
                 />
               </button>

@@ -1,25 +1,14 @@
 'use client';
 
-import {
-  CalendarClock,
-  Check,
-  Edit3,
-  Shield,
-  ShieldAlert,
-  UserCheck,
-  UserMinus,
-  UserPlus,
-} from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { formatDateTimeReadable, toDatetimeLocalValue } from '@/lib/format';
 import { addTripMember, updateTripMember } from '@/lib/trip-store';
 import type { MemberRole, Trip, TripMember } from '@/lib/types';
-import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
-import { Modal } from '../ui/dialog';
-import { Input, Select } from '../ui/input';
+import { MemberCard } from './MemberCard';
+import { MemberModals } from './MemberModals';
 
 interface MemberListProps {
   trip: Trip;
@@ -214,303 +203,51 @@ export function MemberList({
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {members.map((member) => {
-          const isSelf = activeMember?.id === member.id;
-          const isLateJoiner =
-            new Date(member.joined_at).toISOString().slice(0, 10) >
-            trip.start_date;
-          const canEditUpi = isAdmin || isSelf;
-
-          return (
-            <Card
-              key={member.id}
-              className={!member.is_active ? 'opacity-70' : undefined}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${
-                        member.role === 'admin'
-                          ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                          : 'border-white/25 bg-white/10 text-white'
-                      }`}
-                    >
-                      {member.display_name.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate text-sm font-bold text-white">
-                          {member.display_name}
-                        </span>
-                        {isSelf && <Badge variant="default">You</Badge>}
-                        <Badge
-                          variant={
-                            member.role === 'admin' ? 'indigo' : 'secondary'
-                          }
-                        >
-                          {member.role === 'admin' ? (
-                            <>
-                              <Shield className="h-3 w-3" />
-                              Admin
-                            </>
-                          ) : (
-                            'Member'
-                          )}
-                        </Badge>
-                      </div>
-
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-white/60">
-                        <CalendarClock className="h-3.5 w-3.5 text-white/45" />
-                        <span>
-                          Joined {formatDateTimeReadable(member.joined_at)}
-                        </span>
-                        {isLateJoiner && (
-                          <Badge variant="warning">Late Joiner</Badge>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <Badge
-                    variant={member.is_active ? 'success' : 'warning'}
-                    className="shrink-0"
-                  >
-                    {member.is_active ? 'Active' : 'Left'}
-                  </Badge>
-                </div>
-
-                {member.left_at && (
-                  <div className="mt-2.5 border-l-2 border-amber-400/80 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200">
-                    Left trip on {formatDateTimeReadable(member.left_at)} —
-                    auto-excluded from expenses after this time.
-                  </div>
-                )}
-
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3">
-                  <div className="flex items-center gap-1.5 text-xs text-white/70">
-                    <span className="font-semibold text-white/50">UPI:</span>
-                    <span className="font-mono">
-                      {member.upi_id || 'Not added'}
-                    </span>
-                    {canEditUpi && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingUpiMember(member);
-                          setUpiDraft(member.upi_id ?? '');
-                        }}
-                        className="rounded p-1 text-white/50 hover:bg-white/10 hover:text-emerald-300 cursor-pointer"
-                        title="Edit UPI ID"
-                      >
-                        <Edit3 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-
-                  {isAdmin && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleToggleRole(member)}
-                      >
-                        <ShieldAlert className="h-3.5 w-3.5" />
-                        {member.role === 'admin' ? 'Make Member' : 'Make Admin'}
-                      </Button>
-
-                      {member.is_active ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setLeavingMember(member);
-                            setLeaveTimestamp(
-                              toDatetimeLocalValue(new Date().toISOString())
-                            );
-                          }}
-                        >
-                          <UserMinus className="h-3.5 w-3.5 text-amber-300" />
-                          Mark Left
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleReactivate(member)}
-                        >
-                          <UserCheck className="h-3.5 w-3.5 text-emerald-300" />
-                          Reactivate
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {members.map((member) => (
+          <MemberCard
+            key={member.id}
+            trip={trip}
+            member={member}
+            isSelf={activeMember?.id === member.id}
+            isAdmin={isAdmin}
+            onEditUpi={() => {
+              setEditingUpiMember(member);
+              setUpiDraft(member.upi_id ?? '');
+            }}
+            onToggleRole={() => void handleToggleRole(member)}
+            onMarkLeft={() => {
+              setLeavingMember(member);
+              setLeaveTimestamp(toDatetimeLocalValue(new Date().toISOString()));
+            }}
+            onReactivate={() => void handleReactivate(member)}
+          />
+        ))}
       </div>
 
-      {/* Add Companion Modal */}
-      <Modal
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
-        title="Add Trip Companion"
-        description="Set a custom join timestamp to model late joiners accurately."
-      >
-        <form onSubmit={handleAddMember} className="space-y-4">
-          <div>
-            <label
-              htmlFor="member-add-name"
-              className="mb-1 block text-xs font-semibold text-white/75"
-            >
-              Name *
-            </label>
-            <Input
-              id="member-add-name"
-              required
-              placeholder="e.g., Priya"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="member-add-role"
-                className="mb-1 block text-xs font-semibold text-white/75"
-              >
-                Role
-              </label>
-              <Select
-                id="member-add-role"
-                value={newRole}
-                onChange={(e) => setNewRole(e.target.value as MemberRole)}
-              >
-                <option value="member">Member</option>
-                <option value="admin">Trip Admin</option>
-              </Select>
-            </div>
-            <div>
-              <label
-                htmlFor="member-add-upi"
-                className="mb-1 block text-xs font-semibold text-white/75"
-              >
-                UPI ID (Optional)
-              </label>
-              <Input
-                id="member-add-upi"
-                placeholder="priya@okicici"
-                value={newUpi}
-                onChange={(e) => setNewUpi(e.target.value)}
-              />
-            </div>
-          </div>
-          <div>
-            <label
-              htmlFor="member-add-joined-at"
-              className="mb-1 block text-xs font-semibold text-white/75"
-            >
-              Joined At
-            </label>
-            <Input
-              id="member-add-joined-at"
-              type="datetime-local"
-              value={newJoinedAt}
-              onChange={(e) => setNewJoinedAt(e.target.value)}
-            />
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setAddOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Adding...' : 'Add Companion'}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Mark as Left Modal */}
-      <Modal
-        open={Boolean(leavingMember)}
-        onClose={() => setLeavingMember(null)}
-        title={`Mark ${leavingMember?.display_name ?? ''} as Left`}
-        description="Expenses dated after this timestamp will automatically exclude them."
-      >
-        <form onSubmit={handleConfirmLeft} className="space-y-4">
-          <div>
-            <label
-              htmlFor="member-leave-timestamp"
-              className="mb-1 block text-xs font-semibold text-white/75"
-            >
-              Departure Date & Time
-            </label>
-            <Input
-              id="member-leave-timestamp"
-              type="datetime-local"
-              required
-              value={leaveTimestamp}
-              onChange={(e) => setLeaveTimestamp(e.target.value)}
-            />
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setLeavingMember(null)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" variant="accent" disabled={saving}>
-              Confirm Early Departure
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Edit UPI Modal */}
-      <Modal
-        open={Boolean(editingUpiMember)}
-        onClose={() => setEditingUpiMember(null)}
-        title={`UPI ID for ${editingUpiMember?.display_name ?? ''}`}
-        description="Used to generate instant UPI deep links and QR codes at settlement."
-      >
-        <form onSubmit={handleSaveUpi} className="space-y-4">
-          <div>
-            <label
-              htmlFor="member-upi-handle"
-              className="mb-1 block text-xs font-semibold text-white/75"
-            >
-              UPI Handle
-            </label>
-            <Input
-              id="member-upi-handle"
-              placeholder="name@okaxis"
-              value={upiDraft}
-              onChange={(e) => setUpiDraft(e.target.value)}
-            />
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setEditingUpiMember(null)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={saving}>
-              <Check className="h-4 w-4" />
-              Save UPI ID
-            </Button>
-          </div>
-        </form>
-      </Modal>
+      <MemberModals
+        addOpen={addOpen}
+        onCloseAdd={() => setAddOpen(false)}
+        newName={newName}
+        setNewName={setNewName}
+        newRole={newRole}
+        setNewRole={setNewRole}
+        newUpi={newUpi}
+        setNewUpi={setNewUpi}
+        newJoinedAt={newJoinedAt}
+        setNewJoinedAt={setNewJoinedAt}
+        onAddMember={handleAddMember}
+        leavingMember={leavingMember}
+        onCloseLeave={() => setLeavingMember(null)}
+        leaveTimestamp={leaveTimestamp}
+        setLeaveTimestamp={setLeaveTimestamp}
+        onConfirmLeft={handleConfirmLeft}
+        editingUpiMember={editingUpiMember}
+        onCloseUpi={() => setEditingUpiMember(null)}
+        upiDraft={upiDraft}
+        setUpiDraft={setUpiDraft}
+        onSaveUpi={handleSaveUpi}
+        saving={saving}
+      />
     </div>
   );
 }
