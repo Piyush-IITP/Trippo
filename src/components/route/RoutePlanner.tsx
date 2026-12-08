@@ -27,6 +27,7 @@ import {
   updateRouteStop,
 } from '@/lib/trip-store';
 import type { RouteStop, TravelMode, Trip } from '@/lib/types';
+import { LocationAutocompleteInput } from '../LocationAutocompleteInput';
 import { Button } from '../ui/button';
 import { Modal } from '../ui/dialog';
 import { Input, Select, Textarea } from '../ui/input';
@@ -361,12 +362,12 @@ export function RoutePlanner({
             >
               City / Stop Name *
             </label>
-            <Input
+            <LocationAutocompleteInput
               id="stop-insert-name"
               required
               placeholder="e.g., Ajmer"
               value={newStopName}
-              onChange={(e) => setNewStopName(e.target.value)}
+              onValueChange={setNewStopName}
             />
           </div>
 
@@ -514,11 +515,11 @@ export function RoutePlanner({
             >
               Stop Name *
             </label>
-            <Input
+            <LocationAutocompleteInput
               id="stop-edit-name"
               required
               value={editName}
-              onChange={(e) => setEditName(e.target.value)}
+              onValueChange={setEditName}
             />
           </div>
 

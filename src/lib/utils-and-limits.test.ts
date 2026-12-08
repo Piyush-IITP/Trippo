@@ -8,7 +8,12 @@ import {
   formatMoney,
   toDatetimeLocalValue,
 } from './format';
-import { geocodeStopName, lookupFallbackCoords } from './geocoding';
+import {
+  geocodeStopName,
+  lookupFallbackCoords,
+  registerKnownPlace,
+  suggestLocalPlaces,
+} from './geocoding';
 import { logger } from './logger';
 import { parseExpenseDeterministic } from './nl-parser';
 import { checkRateLimit, getClientIp } from './rate-limit';
@@ -104,6 +109,17 @@ describe('Geocoding, Theme, Logger, Formatting & Debounce Hook', () => {
     expect(lookupFallbackCoords('Jaipur')?.lat).toBeCloseTo(26.91, 1);
     expect(lookupFallbackCoords('New Delhi City')).not.toBeNull();
     expect(lookupFallbackCoords('AtlantisUnknownCity')).toBeNull();
+
+    const localPopular = suggestLocalPlaces('');
+    expect(localPopular.length).toBeGreaterThan(0);
+    expect(suggestLocalPlaces('jai').map((p) => p.name)).toContain('Jaipur');
+    expect(suggestLocalPlaces('raj').length).toBeGreaterThan(0);
+
+    registerKnownPlace('Hampi Ruins', { lat: 15.335, lng: 76.46 });
+    expect(lookupFallbackCoords('Hampi Ruins')).toEqual({
+      lat: 15.335,
+      lng: 76.46,
+    });
 
     expect(await geocodeStopName('   ')).toBeNull();
     expect((await geocodeStopName('Ajmer'))?.lng).toBeCloseTo(74.64, 1);

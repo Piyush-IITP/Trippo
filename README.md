@@ -32,20 +32,21 @@ Full requirement-by-requirement code and test mapping lives in [`docs/REQUIREMEN
 
 ## 3. Extra Features Table
 
-| Extra Feature                         | Location                                               | Behavior                                                                      |
-| ------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| Day-Level Timezone Late-Joiner Logic  | `AddExpenseModal` & `src/lib/finance.ts`               | Inclusive leave day (`left_at`) & day-granularity joiner check (`joined_at`)  |
-| Bitmask DP Minimal Transfers          | Settlement tab (`optimalSettlement`)                   | Provably minimum transfers for `N <= 14` non-zero balances                    |
-| "Why Do I Owe This?" Audit Sheet      | Tap any card in `LiveBalancesBar`                      | Itemized paid amounts, consumed shares & pre-join/post-leave exclusions       |
-| Balance Time-Travel Slider            | `LiveBalancesBar` (`All Days` slider)                  | Filter live net balances chronologically Day 1 through Day N                  |
-| Mark Settled (Full / Partial) + Undo  | Settlement transfer cards & `UpiQrModal`               | Records Bank/UPI repayments cleanly without inflating total spend charts      |
-| UPI QR + UPI Number + Bank Payouts    | `MemberPayoutAccountsCard` & `UpiQrModal`              | Switch between scannable UPI QR / deep link and copyable NEFT/IFSC details    |
-| Shares & Percent Split Modes          | `AddExpenseModal`                                      | Weighted ratio & 100% splits with payer-first minor-unit remainder rounding   |
-| Interactive Pin & Transport SVG Map   | `RouteMapInner.tsx` (`Night` / `Atlas`)                | Numbered pins, curved legs, 6 transport SVGs, pinch zoom & OSRM geometry      |
-| Travel Mode Duration & Km Badges      | `TravelModeConnector.tsx` & `src/lib/route.ts`         | Deterministic surface (`x1.25`) & flight (`+2h` airport buffer) estimates     |
-| Stop Insights ("Explore City")        | `StopCard` (`/api/stops/insights`)                     | Rate-limited Gemini city highlights with graceful offline message fallback    |
-| Profile Avatar Picker & Theme Capsule | `/profile` (`AvatarPickerModal`, `ThemeToggleSwitch`)  | 12 preset vector avatars or custom file upload + persistent Light/Dark switch |
-| Property & Accessibility Test Suite   | `src/lib/finance.test.ts` & `src/components/__tests__` | `fast-check` 200-trial invariants + RTL form validation + `axe-core` audits   |
+| Extra Feature                         | Location                                               | Behavior                                                                            |
+| ------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Day-Level Timezone Late-Joiner Logic  | `AddExpenseModal` & `src/lib/finance.ts`               | Inclusive leave day (`left_at`) & day-granularity joiner check (`joined_at`)        |
+| Bitmask DP Minimal Transfers          | Settlement tab (`optimalSettlement`)                   | Provably minimum transfers for `N <= 14` non-zero balances                          |
+| "Why Do I Owe This?" Audit Sheet      | Tap any card in `LiveBalancesBar`                      | Itemized paid amounts, consumed shares & pre-join/post-leave exclusions             |
+| Balance Time-Travel Slider            | `LiveBalancesBar` (`All Days` slider)                  | Filter live net balances chronologically Day 1 through Day N                        |
+| Mark Settled (Full / Partial) + Undo  | Settlement transfer cards & `UpiQrModal`               | Records Bank/UPI repayments cleanly without inflating total spend charts            |
+| UPI QR + UPI Number + Bank Payouts    | `MemberPayoutAccountsCard` & `UpiQrModal`              | Switch between scannable UPI QR / deep link and copyable NEFT/IFSC details          |
+| Shares & Percent Split Modes          | `AddExpenseModal`                                      | Weighted ratio & 100% splits with payer-first minor-unit remainder rounding         |
+| Interactive Pin & Transport SVG Map   | `RouteMapInner.tsx` (`Night` / `Atlas`)                | Numbered pins, curved legs, 6 transport SVGs, pinch zoom & OSRM geometry            |
+| Travel Mode Duration & Km Badges      | `TravelModeConnector.tsx` & `src/lib/route.ts`         | Deterministic surface (`x1.25`) & flight (`+2h` airport buffer) estimates           |
+| Stop Insights ("Explore City")        | `StopCard` (`/api/stops/insights`)                     | Rate-limited Gemini city highlights with graceful offline message fallback          |
+| Location Autocomplete Suggestions     | `LocationAutocompleteInput` & `/api/locations/suggest` | Instant curated travel hubs + live Nominatim suggestions on Origin, Stops & Profile |
+| Profile Avatar Picker & Theme Capsule | `/profile` (`AvatarPickerModal`, `ThemeToggleSwitch`)  | 12 preset vector avatars or custom file upload + persistent Light/Dark switch       |
+| Property & Accessibility Test Suite   | `src/lib/finance.test.ts` & `src/components/__tests__` | `fast-check` 200-trial invariants + RTL form validation + `axe-core` audits         |
 
 ---
 
@@ -149,8 +150,8 @@ pnpm test:coverage  # V8 coverage report across src/lib/**
 
 Latest verified test run (`pnpm test:coverage`):
 
-- **5 test files, 33 tests passing** (unit specs + 200-trial `fast-check` property invariants + React Testing Library validation/keyboard reorder tests + `axe-core` zero serious/critical violation checks).
-- **Observed V8 Coverage across `src/lib/**`:** **90.71% Statements · 75.62% Branches · 96.93% Functions · 93.52% Lines** (`finance.ts`: `92.56%` stmts / `93.0%` lines; `route.ts`: `84.61%` stmts / `86.95%` lines; `demo-data.ts`: `100%`; `nl-parser.ts`: `92.59%` stmts).
+- **6 test files, 34 tests passing** (unit specs + 200-trial `fast-check` property invariants + React Testing Library validation/keyboard reorder/autocomplete tests + `axe-core` zero serious/critical violation checks).
+- **Observed V8 Coverage across `src/lib/**`:** **90.78% Statements · 76.37% Branches · 97.14% Functions · 93.48% Lines** (`finance.ts`: `92.56%` stmts / `93.0%` lines; `route.ts`: `84.61%` stmts / `86.95%` lines; `geocoding.ts`: `92.85%` stmts; `demo-data.ts`: `100%`; `nl-parser.ts`: `92.59%` stmts).
 - Continuous integration runs lint, type-check, and coverage automatically via [`.github/workflows/test.yml`](.github/workflows/test.yml).
 
 ---

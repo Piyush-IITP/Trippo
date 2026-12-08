@@ -22,6 +22,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { AuthGatePanel } from '@/components/AuthGatePanel';
 import { AvatarPickerModal } from '@/components/AvatarPickerModal';
+import { LocationAutocompleteInput } from '@/components/LocationAutocompleteInput';
 import { ScenicShell } from '@/components/ScenicShell';
 import { ThemeToggleSwitch } from '@/components/ThemeToggleSwitch';
 import { Button } from '@/components/ui/button';
@@ -530,12 +531,13 @@ export default function ProfilePage() {
                         </ProfileFieldRow>
 
                         <ProfileFieldRow label="Location">
-                          <input
+                          <LocationAutocompleteInput
                             type="text"
+                            aria-label="Home city or location"
                             value={location}
-                            onChange={(e) => setLocation(e.target.value)}
+                            onValueChange={setLocation}
                             placeholder="Add location"
-                            className="w-full bg-transparent text-left text-sm font-medium text-white placeholder:text-white/35 focus:outline-none sm:text-right"
+                            className="h-auto rounded-none border-0 bg-transparent px-0 py-0 text-left text-sm font-medium text-white placeholder:text-white/35 focus-visible:ring-0 sm:text-right"
                           />
                         </ProfileFieldRow>
                       </div>

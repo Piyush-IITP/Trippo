@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { CURRENCY_CONFIG, TRAVEL_MODE_META } from '@/lib/format';
 import { createTrip, getLocalActorProfile } from '@/lib/trip-store';
 import type { TravelMode } from '@/lib/types';
+import { LocationAutocompleteInput } from './LocationAutocompleteInput';
 import { Button } from './ui/button';
 import { Modal } from './ui/dialog';
 import { Input, Select } from './ui/input';
@@ -131,11 +132,11 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
               <MapPin className="h-3.5 w-3.5 text-emerald-300" />
               Origin *
             </label>
-            <Input
+            <LocationAutocompleteInput
               id="create-trip-origin"
               placeholder="e.g., Mumbai"
               value={origin}
-              onChange={(e) => setOrigin(e.target.value)}
+              onValueChange={setOrigin}
               required
             />
           </div>
@@ -147,11 +148,11 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
               <MapPin className="h-3.5 w-3.5 text-amber-300" />
               Destination *
             </label>
-            <Input
+            <LocationAutocompleteInput
               id="create-trip-destination"
               placeholder="e.g., Goa"
               value={destination}
-              onChange={(e) => setDestination(e.target.value)}
+              onValueChange={setDestination}
               required
             />
           </div>
