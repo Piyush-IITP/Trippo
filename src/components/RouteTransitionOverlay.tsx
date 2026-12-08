@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import * as React from 'react';
+import { BrandLogo } from './BrandLogo';
 
 const BRAND_LETTERS = ['T', 'r', 'i', 'p', 'p', 'o'];
 
@@ -34,10 +35,21 @@ export function RouteTransitionOverlay() {
     }, 1020);
   }, []);
 
-  // Trigger whenever route pathname changes after initial mount
+  // Trigger on initial landing-page visit (once per tab session) and on route changes
   React.useEffect(() => {
     if (previousPathRef.current === null) {
       previousPathRef.current = pathname;
+      if (pathname === '/') {
+        try {
+          const seenKey = 'trippo_landing_intro_v1';
+          if (!window.sessionStorage.getItem(seenKey)) {
+            window.sessionStorage.setItem(seenKey, '1');
+            triggerTransition();
+          }
+        } catch {
+          triggerTransition();
+        }
+      }
       return;
     }
     if (previousPathRef.current !== pathname) {
@@ -49,7 +61,13 @@ export function RouteTransitionOverlay() {
   // Also start immediately on internal anchor clicks so transition feels instant
   React.useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      if (
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
         return;
       }
       const target = e.target as HTMLElement | null;
@@ -86,6 +104,10 @@ export function RouteTransitionOverlay() {
         fadingOut ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
+      <BrandLogo
+        key={`logo-${runKey}`}
+        className="mb-3 h-14 w-14 sm:h-16 sm:w-16 animate-modal-pop"
+      />
       <div
         key={runKey}
         className="flex items-baseline gap-0.5 text-5xl font-extrabold tracking-tighter text-white sm:text-7xl"
@@ -105,7 +127,7 @@ export function RouteTransitionOverlay() {
         key={`bar-${runKey}`}
         className="mt-4 h-0.5 w-36 overflow-hidden rounded-full bg-white/15"
       >
-        <div className="animate-loader-bar h-full bg-white" />
+        <div className="animate-loader-bar h-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.7)]" />
       </div>
     </div>
   );

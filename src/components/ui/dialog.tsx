@@ -2,6 +2,7 @@
 
 import { X } from 'lucide-react';
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 
 interface ModalProps {
@@ -21,30 +22,81 @@ export function Modal({
   children,
   maxWidthClass = 'max-w-lg',
 }: ModalProps) {
+  const [mounted, setMounted] = React.useState(false);
+  const dialogRef = React.useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = React.useRef<HTMLElement | null>(null);
+
   React.useEffect(() => {
-    if (!open) return;
+    setMounted(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!open || !mounted) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+
+    // Move initial focus inside dialog once rendered
+    const focusTimer = window.setTimeout(() => {
+      const container = dialogRef.current;
+      if (!container) return;
+      const focusables = container.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length > 0) {
+        focusables[0].focus();
+      } else {
+        container.focus();
+      }
+    }, 10);
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [open, mounted, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-md sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
+      role="presentation"
+      className="fixed inset-0 z-[120] flex items-end justify-center bg-black/70 p-0 backdrop-blur-md sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        tabIndex={-1}
         className={cn(
-          'animate-modal-pop relative max-h-[92vh] w-full overflow-y-auto border border-white/15 bg-neutral-950/92 text-white shadow-[0_24px_80px_rgba(0,0,0,0.75)] backdrop-blur-2xl',
+          'animate-modal-pop relative max-h-[92vh] w-full overflow-y-auto border border-white/15 bg-neutral-950/92 text-white shadow-[0_24px_80px_rgba(0,0,0,0.75)] backdrop-blur-2xl focus:outline-none',
           maxWidthClass
         )}
       >
@@ -76,6 +128,7 @@ export function Modal({
         </div>
         <div className="relative z-10 p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

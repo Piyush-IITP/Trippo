@@ -1,8 +1,4 @@
-import type {
-  ExpenseCategory,
-  ExpenseWithSplits,
-  TripMember,
-} from './types';
+import type { ExpenseCategory, ExpenseWithSplits, TripMember } from './types';
 
 export interface MemberEligibility {
   member: TripMember;
@@ -80,15 +76,47 @@ export function fromMinorUnits(minor: number): number {
   return minor / 100;
 }
 
+export const DEFAULT_TRIP_TIMEZONE = 'Asia/Kolkata';
+
+export function dayKey(
+  d: Date | string,
+  tz: string = DEFAULT_TRIP_TIMEZONE
+): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz || DEFAULT_TRIP_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date(d));
+  } catch {
+    return new Date(d).toISOString().slice(0, 10);
+  }
+}
+
+export function isPresentOnDay(
+  member: TripMember,
+  expenseDateInput: Date | string,
+  tz: string = DEFAULT_TRIP_TIMEZONE
+): boolean {
+  const expDay = dayKey(expenseDateInput, tz);
+  const joinDay = dayKey(member.joined_at, tz);
+  if (expDay < joinDay) return false;
+  // Leave day is inclusive: someone leaving on Day 3 still shares Day 3 costs.
+  if (member.left_at && expDay > dayKey(member.left_at, tz)) return false;
+  return true;
+}
+
 /**
- * Determines whether a member is eligible for an expense at `expenseDate`.
+ * Determines whether a member is eligible for an expense at `expenseDate` (day-level in trip timezone).
  * - Fixed costs (e.g. upfront hotel bookings) default to active members so Admin can choose anyone.
- * - Normal expenses include only members whose [joined_at, left_at] window covers `expenseDate`.
+ * - Normal expenses include only members whose [joined_at, left_at] day range covers `expenseDate`.
  */
 export function getMemberEligibility(
   member: TripMember,
   expenseDateInput: Date | string,
-  isFixedCost: boolean
+  isFixedCost: boolean,
+  tz: string = DEFAULT_TRIP_TIMEZONE
 ): MemberEligibility {
   if (isFixedCost) {
     if (!member.is_active && member.left_at) {
@@ -101,26 +129,23 @@ export function getMemberEligibility(
     return { member, eligible: true };
   }
 
-  const expenseDate =
-    typeof expenseDateInput === 'string'
-      ? new Date(expenseDateInput)
-      : expenseDateInput;
-  const joinedAt = new Date(member.joined_at);
-  const leftAt = member.left_at ? new Date(member.left_at) : null;
+  const expDay = dayKey(expenseDateInput, tz);
+  const joinDay = dayKey(member.joined_at, tz);
+  const leftDay = member.left_at ? dayKey(member.left_at, tz) : null;
 
-  if (expenseDate.getTime() < joinedAt.getTime()) {
+  if (expDay < joinDay) {
     return {
       member,
       eligible: false,
-      reason: `Joined ${formatShortDate(joinedAt)}`,
+      reason: `Joined ${formatShortDate(new Date(member.joined_at), tz)}`,
     };
   }
 
-  if (leftAt && expenseDate.getTime() > leftAt.getTime()) {
+  if (leftDay && expDay > leftDay) {
     return {
       member,
       eligible: false,
-      reason: `Left ${formatShortDate(leftAt)}`,
+      reason: `Left ${formatShortDate(new Date(member.left_at as string), tz)}`,
     };
   }
 
@@ -130,21 +155,31 @@ export function getMemberEligibility(
 export function getEligibleMembers(
   members: TripMember[],
   expenseDate: Date | string,
-  isFixedCost: boolean
+  isFixedCost: boolean,
+  tz: string = DEFAULT_TRIP_TIMEZONE
 ): TripMember[] {
   return members.filter(
-    (m) => getMemberEligibility(m, expenseDate, isFixedCost).eligible
+    (m) => getMemberEligibility(m, expenseDate, isFixedCost, tz).eligible
   );
+}
+
+function orderIdsForRemainder(ids: string[], payerMemberId?: string): string[] {
+  const sorted = [...ids].sort((a, b) => a.localeCompare(b));
+  if (payerMemberId && sorted.includes(payerMemberId)) {
+    return [payerMemberId, ...sorted.filter((id) => id !== payerMemberId)];
+  }
+  return sorted;
 }
 
 /**
  * Deterministic equal split in integer minor units.
- * Guarantees sum(shares) === amountMinor by distributing remainder units
- * to members in sorted memberId order.
+ * Guarantees sum(shares) === amountMinor; distributes leftover minor units
+ * to payer first (when provided) then sorted member IDs.
  */
 export function calculateEqualSplit(
   amountMinor: number,
-  memberIds: string[]
+  memberIds: string[],
+  payerMemberId?: string
 ): Record<string, number> {
   if (!Number.isInteger(amountMinor) || amountMinor <= 0) {
     throw new Error('Expense amount must be a positive integer in minor units');
@@ -154,16 +189,76 @@ export function calculateEqualSplit(
     throw new Error('At least one participant is required');
   }
 
-  const sortedIds = [...uniqueIds].sort();
-  const baseShare = Math.floor(amountMinor / sortedIds.length);
-  const remainder = amountMinor % sortedIds.length;
+  const orderedIds = orderIdsForRemainder(uniqueIds, payerMemberId);
+  const baseShare = Math.floor(amountMinor / orderedIds.length);
+  const remainder = amountMinor % orderedIds.length;
 
   const result: Record<string, number> = {};
-  sortedIds.forEach((id, index) => {
+  orderedIds.forEach((id, index) => {
     result[id] = baseShare + (index < remainder ? 1 : 0);
   });
 
   return result;
+}
+
+function calculateWeightedSplit(
+  amountMinor: number,
+  weights: Record<string, number>,
+  payerMemberId?: string
+): Record<string, number> {
+  if (!Number.isInteger(amountMinor) || amountMinor <= 0) {
+    throw new Error('Expense amount must be a positive integer in minor units');
+  }
+  const entries = Object.entries(weights).filter(
+    ([, w]) => Number.isFinite(w) && w > 0
+  );
+  if (entries.length === 0) {
+    throw new Error('At least one positive weight or share is required');
+  }
+
+  const totalWeight = entries.reduce((sum, [, w]) => sum + w, 0);
+  const result: Record<string, number> = {};
+  let assigned = 0;
+
+  for (const [id, weight] of entries) {
+    const base = Math.floor((amountMinor * weight) / totalWeight);
+    result[id] = base;
+    assigned += base;
+  }
+
+  const leftover = amountMinor - assigned;
+  if (leftover > 0) {
+    const orderedIds = orderIdsForRemainder(
+      entries.map(([id]) => id),
+      payerMemberId
+    );
+    for (let i = 0; i < leftover; i++) {
+      const targetId = orderedIds[i % orderedIds.length];
+      result[targetId] = (result[targetId] ?? 0) + 1;
+    }
+  }
+
+  return result;
+}
+
+export function calculateSharesSplit(
+  amountMinor: number,
+  shares: Record<string, number>,
+  payerMemberId?: string
+): Record<string, number> {
+  return calculateWeightedSplit(amountMinor, shares, payerMemberId);
+}
+
+export function calculatePercentSplit(
+  amountMinor: number,
+  percents: Record<string, number>,
+  payerMemberId?: string
+): Record<string, number> {
+  const totalPercent = Object.values(percents).reduce((acc, p) => acc + p, 0);
+  if (Math.abs(totalPercent - 100) > 1e-6) {
+    throw new Error('Percentages must sum to exactly 100%');
+  }
+  return calculateWeightedSplit(amountMinor, percents, payerMemberId);
 }
 
 /**
@@ -172,7 +267,12 @@ export function calculateEqualSplit(
 export function validateExactSplit(
   amountMinor: number,
   shares: Record<string, number>
-): { valid: boolean; sumMinor: number; remainingMinor: number; error?: string } {
+): {
+  valid: boolean;
+  sumMinor: number;
+  remainingMinor: number;
+  error?: string;
+} {
   if (!Number.isInteger(amountMinor) || amountMinor <= 0) {
     return {
       valid: false,
@@ -310,6 +410,68 @@ export function simplifyDebts(
 }
 
 /**
+ * Provably minimal debt settlement (minimum number of transfers).
+ * Maximizes disjoint zero-sum subsets via bitmask DP for up to 14 non-zero members
+ * (min transfers = N - maxZeroSumGroups), falling back to greedy simplifyDebts for larger groups.
+ */
+export function optimalSettlement(
+  netBalances: Record<string, number>
+): Settlement[] {
+  const ids = Object.keys(netBalances)
+    .filter((id) => netBalances[id] !== 0)
+    .sort((a, b) => a.localeCompare(b));
+  const n = ids.length;
+  if (n === 0) return [];
+  if (n > 14) return simplifyDebts(netBalances);
+
+  const maskCount = 1 << n;
+  const full = maskCount - 1;
+  const sum = new Array<number>(maskCount).fill(0);
+
+  for (let m = 1; m <= full; m++) {
+    const lowBitIdx = 31 - Math.clz32(m & -m);
+    sum[m] = sum[m & (m - 1)] + netBalances[ids[lowBitIdx]];
+  }
+
+  if (sum[full] !== 0) {
+    throw new Error('Balances do not sum to zero');
+  }
+
+  const dp = new Array<number>(maskCount).fill(-1);
+  const pick = new Array<number>(maskCount).fill(0);
+  dp[0] = 0;
+
+  for (let m = 1; m <= full; m++) {
+    if (sum[m] !== 0) continue;
+    const lowBit = m & -m;
+    for (let s = m; s > 0; s = (s - 1) & m) {
+      if ((s & lowBit) === 0 || sum[s] !== 0) continue;
+      const rest = m ^ s;
+      if (dp[rest] >= 0 && dp[rest] + 1 > dp[m]) {
+        dp[m] = dp[rest] + 1;
+        pick[m] = s;
+      }
+    }
+  }
+
+  const result: Settlement[] = [];
+  let cursor = full;
+  while (cursor > 0) {
+    const subset = pick[cursor] || cursor;
+    const group: Record<string, number> = {};
+    for (let i = 0; i < n; i++) {
+      if ((subset & (1 << i)) !== 0) {
+        group[ids[i]] = netBalances[ids[i]];
+      }
+    }
+    result.push(...simplifyDebts(group));
+    cursor ^= subset;
+  }
+
+  return result;
+}
+
+/**
  * Counts unique directed pairwise debts before simplification (excluding self-splits)
  * so the UI can clearly quantify transactions saved by debt simplification.
  */
@@ -317,7 +479,10 @@ export function countNaiveDebtEdges(expenses: ExpenseWithSplits[]): number {
   const edges = new Set<string>();
   for (const expense of expenses) {
     for (const split of expense.splits) {
-      if (split.share_minor > 0 && split.member_id !== expense.paid_by_member_id) {
+      if (
+        split.share_minor > 0 &&
+        split.member_id !== expense.paid_by_member_id
+      ) {
         edges.add(`${split.member_id}->${expense.paid_by_member_id}`);
       }
     }
@@ -325,12 +490,22 @@ export function countNaiveDebtEdges(expenses: ExpenseWithSplits[]): number {
   return edges.size;
 }
 
+export const SETTLEMENT_TITLE_PREFIX = '[Settlement] ';
+
+export function isSettlementExpense(expense: { title: string }): boolean {
+  return expense.title.startsWith(SETTLEMENT_TITLE_PREFIX);
+}
+
 export function computeTripAnalytics(
   members: TripMember[],
   expenses: ExpenseWithSplits[]
 ): TripAnalytics {
-  const totalMinor = expenses.reduce((sum, e) => sum + e.amount_minor, 0);
-  const expenseCount = expenses.length;
+  const spendingExpenses = expenses.filter((e) => !isSettlementExpense(e));
+  const totalMinor = spendingExpenses.reduce(
+    (sum, e) => sum + e.amount_minor,
+    0
+  );
+  const expenseCount = spendingExpenses.length;
   const activeCount = Math.max(1, members.length);
   const perPersonAverageMinor = Math.round(totalMinor / activeCount);
 
@@ -340,14 +515,17 @@ export function computeTripAnalytics(
     netMap[b.memberId] = b.netMinor;
   }
 
-  const settlements = simplifyDebts(netMap);
-  const naiveEdgeCount = countNaiveDebtEdges(expenses);
+  const settlements = optimalSettlement(netMap);
+  const naiveEdgeCount = countNaiveDebtEdges(spendingExpenses);
   const transactionsSaved = Math.max(0, naiveEdgeCount - settlements.length);
 
-  const categoryTotals = new Map<ExpenseCategory, { total: number; count: number }>();
+  const categoryTotals = new Map<
+    ExpenseCategory,
+    { total: number; count: number }
+  >();
   const dayTotals = new Map<string, { total: number; count: number }>();
 
-  for (const expense of expenses) {
+  for (const expense of spendingExpenses) {
     const cat = categoryTotals.get(expense.category) ?? { total: 0, count: 0 };
     cat.total += expense.amount_minor;
     cat.count += 1;
@@ -389,10 +567,198 @@ export function computeTripAnalytics(
   };
 }
 
-function formatShortDate(date: Date): string {
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
+function formatShortDate(
+  date: Date,
+  tz: string = DEFAULT_TRIP_TIMEZONE
+): string {
+  try {
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      timeZone: tz,
+    });
+  } catch {
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    });
+  }
+}
+
+export interface BalanceExplanationItem {
+  expenseId: string;
+  title: string;
+  expenseDate: string;
+  totalAmountMinor: number;
+  paidMinor: number;
+  shareMinor: number;
+  netEffectMinor: number;
+  status:
+    | 'involved'
+    | 'excluded_before_join'
+    | 'excluded_after_left'
+    | 'admin_override'
+    | 'settlement'
+    | 'not_included';
+  note: string;
+}
+
+export interface BalanceExplanation {
+  member: TripMember;
+  totalPaidMinor: number;
+  totalConsumedMinor: number;
+  netMinor: number;
+  items: BalanceExplanationItem[];
+  excludedBeforeJoinCount: number;
+  excludedAfterLeftCount: number;
+  adminOverrideCount: number;
+}
+
+export function explainBalance(
+  memberId: string,
+  expenses: ExpenseWithSplits[],
+  members: TripMember[],
+  tz: string = DEFAULT_TRIP_TIMEZONE
+): BalanceExplanation | null {
+  const member = members.find((m) => m.id === memberId);
+  if (!member) return null;
+
+  const joinDay = dayKey(member.joined_at, tz);
+  const leftDay = member.left_at ? dayKey(member.left_at, tz) : null;
+
+  let totalPaidMinor = 0;
+  let totalConsumedMinor = 0;
+  let excludedBeforeJoinCount = 0;
+  let excludedAfterLeftCount = 0;
+  let adminOverrideCount = 0;
+
+  const sortedExpenses = [...expenses].sort((a, b) =>
+    b.expense_date.localeCompare(a.expense_date)
+  );
+
+  const items: BalanceExplanationItem[] = sortedExpenses.map((exp) => {
+    const paidMinor = exp.paid_by_member_id === memberId ? exp.amount_minor : 0;
+    const shareMinor =
+      exp.splits.find((s) => s.member_id === memberId)?.share_minor ?? 0;
+
+    totalPaidMinor += paidMinor;
+    totalConsumedMinor += shareMinor;
+    const netEffectMinor = paidMinor - shareMinor;
+
+    if (isSettlementExpense(exp)) {
+      return {
+        expenseId: exp.id,
+        title: exp.title,
+        expenseDate: exp.expense_date,
+        totalAmountMinor: exp.amount_minor,
+        paidMinor,
+        shareMinor,
+        netEffectMinor,
+        status: paidMinor > 0 || shareMinor > 0 ? 'settlement' : 'not_included',
+        note:
+          paidMinor > 0
+            ? 'Direct settlement payment you sent'
+            : shareMinor > 0
+              ? 'Direct settlement payment received'
+              : 'Settlement between other companions',
+      };
+    }
+
+    const expDay = dayKey(exp.expense_date, tz);
+    const beforeJoin = !exp.is_fixed_cost && expDay < joinDay;
+    const afterLeft =
+      !exp.is_fixed_cost && Boolean(leftDay && expDay > leftDay);
+
+    if (
+      shareMinor > 0 &&
+      (beforeJoin || afterLeft || exp.override_ineligible)
+    ) {
+      adminOverrideCount += 1;
+      return {
+        expenseId: exp.id,
+        title: exp.title,
+        expenseDate: exp.expense_date,
+        totalAmountMinor: exp.amount_minor,
+        paidMinor,
+        shareMinor,
+        netEffectMinor,
+        status: 'admin_override',
+        note: 'Included via Admin override or explicit share allocation',
+      };
+    }
+
+    if (shareMinor === 0 && paidMinor === 0) {
+      if (beforeJoin) {
+        excludedBeforeJoinCount += 1;
+        return {
+          expenseId: exp.id,
+          title: exp.title,
+          expenseDate: exp.expense_date,
+          totalAmountMinor: exp.amount_minor,
+          paidMinor: 0,
+          shareMinor: 0,
+          netEffectMinor: 0,
+          status: 'excluded_before_join',
+          note: `Auto-excluded (joined on ${formatShortDate(
+            new Date(member.joined_at),
+            tz
+          )})`,
+        };
+      }
+      if (afterLeft) {
+        excludedAfterLeftCount += 1;
+        return {
+          expenseId: exp.id,
+          title: exp.title,
+          expenseDate: exp.expense_date,
+          totalAmountMinor: exp.amount_minor,
+          paidMinor: 0,
+          shareMinor: 0,
+          netEffectMinor: 0,
+          status: 'excluded_after_left',
+          note: `Auto-excluded (left on ${formatShortDate(
+            new Date(member.left_at as string),
+            tz
+          )})`,
+        };
+      }
+      return {
+        expenseId: exp.id,
+        title: exp.title,
+        expenseDate: exp.expense_date,
+        totalAmountMinor: exp.amount_minor,
+        paidMinor: 0,
+        shareMinor: 0,
+        netEffectMinor: 0,
+        status: 'not_included',
+        note: 'Subset expense excluding this member',
+      };
+    }
+
+    return {
+      expenseId: exp.id,
+      title: exp.title,
+      expenseDate: exp.expense_date,
+      totalAmountMinor: exp.amount_minor,
+      paidMinor,
+      shareMinor,
+      netEffectMinor,
+      status: 'involved',
+      note: exp.is_fixed_cost
+        ? 'Shared upfront / fixed trip cost'
+        : 'Shared expense',
+    };
   });
+
+  return {
+    member,
+    totalPaidMinor,
+    totalConsumedMinor,
+    netMinor: totalPaidMinor - totalConsumedMinor,
+    items,
+    excludedBeforeJoinCount,
+    excludedAfterLeftCount,
+    adminOverrideCount,
+  };
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import * as React from 'react';
 
 interface AnimatedRouteBackdropProps {
@@ -14,7 +15,7 @@ interface AnimatedRouteBackdropProps {
  * drifting atmospheric mist, and an animated multi-stop SVG route trajectory.
  */
 export function AnimatedRouteBackdrop({
-  imageSrc = '/images/hero-roadtrip.jpg',
+  imageSrc = '/images/hero-roadtrip.webp',
   imageAlt = 'Scenic mountain highway at twilight',
   dimClassName = 'bg-gradient-to-t from-black/85 via-black/45 to-black/35',
   showRouteOverlay = true,
@@ -50,11 +51,13 @@ export function AnimatedRouteBackdrop({
           )}px, 0)`,
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={imageSrc}
           alt={imageAlt}
-          className="h-full w-full object-cover object-center animate-kenburns"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center animate-kenburns"
         />
       </div>
 
@@ -74,13 +77,25 @@ export function AnimatedRouteBackdrop({
           preserveAspectRatio="xMidYMid slice"
         >
           <defs>
-            <linearGradient id="trippoRouteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <linearGradient
+              id="trippoRouteGrad"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="0%"
+            >
               <stop offset="0%" stopColor="rgba(255,255,255,0.08)" />
               <stop offset="35%" stopColor="rgba(255,255,255,0.55)" />
               <stop offset="75%" stopColor="rgba(255,255,255,0.75)" />
               <stop offset="100%" stopColor="rgba(255,255,255,0.15)" />
             </linearGradient>
-            <filter id="trippoGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <filter
+              id="trippoGlow"
+              x="-40%"
+              y="-40%"
+              width="180%"
+              height="180%"
+            >
               <feGaussianBlur stdDeviation="3" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />

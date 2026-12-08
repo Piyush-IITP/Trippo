@@ -11,12 +11,14 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
+import { isSettlementExpense } from '@/lib/finance';
 import {
   CATEGORY_META,
   formatDateTimeReadable,
   formatMoney,
 } from '@/lib/format';
 import { deleteExpense } from '@/lib/trip-store';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type {
   ExpenseCategory,
   ExpenseWithSplits,
@@ -59,11 +61,15 @@ export function ExpenseList({
     [members]
   );
 
+  const spendingCount = expenses.filter((e) => !isSettlementExpense(e)).length;
+
+  const debouncedSearch = useDebouncedValue(search, 180);
+
   const filtered = expenses.filter((exp) => {
     const matchCategory =
       categoryFilter === 'all' || exp.category === categoryFilter;
     const matchFixed = !fixedOnly || exp.is_fixed_cost;
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     const payerName =
       memberById.get(exp.paid_by_member_id)?.display_name.toLowerCase() ?? '';
     const matchSearch =
@@ -86,7 +92,7 @@ export function ExpenseList({
       <div className="flex flex-col gap-3 border-y border-white/15 bg-black/45 p-4 backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-base font-bold text-white">
-            Trip Expenses ({expenses.length})
+            Trip Expenses ({spendingCount})
           </h3>
           <p className="text-xs text-white/60">
             Upfront fixed costs, equal splits, and exact custom splits.
@@ -107,6 +113,7 @@ export function ExpenseList({
           <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-white/45" />
           <Input
             placeholder="Search expense or payer..."
+            aria-label="Search expenses by title or payer"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -114,6 +121,7 @@ export function ExpenseList({
         </div>
         <div className="sm:col-span-4">
           <Select
+            aria-label="Filter expenses by category"
             value={categoryFilter}
             onChange={(e) =>
               setCategoryFilter(e.target.value as 'all' | ExpenseCategory)
@@ -178,22 +186,28 @@ export function ExpenseList({
                         <h4 className="text-sm font-bold text-white sm:text-base">
                           {exp.title}
                         </h4>
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${catMeta.bgClass}`}
-                        >
-                          {catMeta.label}
-                        </span>
-                        {exp.is_fixed_cost && (
-                          <Badge variant="indigo">
-                            <Pin className="h-3 w-3" />
-                            Fixed Cost
-                          </Badge>
-                        )}
-                        {exp.override_ineligible && (
-                          <Badge variant="warning">
-                            <ShieldAlert className="h-3 w-3" />
-                            Admin Override
-                          </Badge>
+                        {isSettlementExpense(exp) ? (
+                          <Badge variant="success">Settlement</Badge>
+                        ) : (
+                          <>
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${catMeta.bgClass}`}
+                            >
+                              {catMeta.label}
+                            </span>
+                            {exp.is_fixed_cost && (
+                              <Badge variant="indigo">
+                                <Pin className="h-3 w-3" />
+                                Fixed Cost
+                              </Badge>
+                            )}
+                            {exp.override_ineligible && (
+                              <Badge variant="warning">
+                                <ShieldAlert className="h-3 w-3" />
+                                Admin Override
+                              </Badge>
+                            )}
+                          </>
                         )}
                       </div>
 
@@ -207,7 +221,9 @@ export function ExpenseList({
                         <span>•</span>
                         <span>{formatDateTimeReadable(exp.expense_date)}</span>
                         <span>•</span>
-                        <span className="capitalize">{exp.split_type} split</span>
+                        <span className="capitalize">
+                          {exp.split_type} split
+                        </span>
                       </div>
 
                       <div className="flex flex-wrap gap-1.5 pt-1">

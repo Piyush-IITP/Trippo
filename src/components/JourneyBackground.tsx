@@ -232,12 +232,54 @@ function LandmarkGlyph({ kind }: { kind: LandmarkKind }) {
             stroke="rgba(255,255,255,0.85)"
             strokeWidth="1.5"
           />
-          <rect x="9" y="15" width="4" height="3.5" rx="0.5" fill="rgba(253, 230, 138, 0.75)" />
-          <rect x="16" y="15" width="4" height="3.5" rx="0.5" fill="rgba(253, 230, 138, 0.5)" />
-          <rect x="23" y="15" width="4" height="3.5" rx="0.5" fill="rgba(253, 230, 138, 0.75)" />
-          <rect x="9" y="22" width="4" height="3.5" rx="0.5" fill="rgba(253, 230, 138, 0.5)" />
-          <rect x="16" y="22" width="4" height="3.5" rx="0.5" fill="rgba(253, 230, 138, 0.8)" />
-          <rect x="23" y="22" width="4" height="3.5" rx="0.5" fill="rgba(253, 230, 138, 0.5)" />
+          <rect
+            x="9"
+            y="15"
+            width="4"
+            height="3.5"
+            rx="0.5"
+            fill="rgba(253, 230, 138, 0.75)"
+          />
+          <rect
+            x="16"
+            y="15"
+            width="4"
+            height="3.5"
+            rx="0.5"
+            fill="rgba(253, 230, 138, 0.5)"
+          />
+          <rect
+            x="23"
+            y="15"
+            width="4"
+            height="3.5"
+            rx="0.5"
+            fill="rgba(253, 230, 138, 0.75)"
+          />
+          <rect
+            x="9"
+            y="22"
+            width="4"
+            height="3.5"
+            rx="0.5"
+            fill="rgba(253, 230, 138, 0.5)"
+          />
+          <rect
+            x="16"
+            y="22"
+            width="4"
+            height="3.5"
+            rx="0.5"
+            fill="rgba(253, 230, 138, 0.8)"
+          />
+          <rect
+            x="23"
+            y="22"
+            width="4"
+            height="3.5"
+            rx="0.5"
+            fill="rgba(253, 230, 138, 0.5)"
+          />
           <path
             d="M 14 38 L 14 31 A 4 4 0 0 1 22 31 L 22 38"
             fill="rgba(167, 243, 208, 0.25)"
@@ -258,18 +300,29 @@ function LandmarkGlyph({ kind }: { kind: LandmarkKind }) {
             stroke="rgba(253, 230, 138, 0.9)"
             strokeWidth="1.3"
           />
-          <polygon
-            points="20,1 27,3.5 20,6"
-            fill="rgba(253, 230, 138, 0.85)"
-          />
+          <polygon points="20,1 27,3.5 20,6" fill="rgba(253, 230, 138, 0.85)" />
           <path
             d="M 11 21 C 12 13, 15 9, 20 7 C 25 9, 28 13, 29 21 Z"
             fill="rgba(15, 23, 42, 0.75)"
             stroke="rgba(255,255,255,0.85)"
             strokeWidth="1.4"
           />
-          <line x1="13" y1="15" x2="27" y2="15" stroke="rgba(255,255,255,0.55)" strokeWidth="1" />
-          <line x1="9" y1="21" x2="31" y2="21" stroke="rgba(255,255,255,0.8)" strokeWidth="1.3" />
+          <line
+            x1="13"
+            y1="15"
+            x2="27"
+            y2="15"
+            stroke="rgba(255,255,255,0.55)"
+            strokeWidth="1"
+          />
+          <line
+            x1="9"
+            y1="21"
+            x2="31"
+            y2="21"
+            stroke="rgba(255,255,255,0.8)"
+            strokeWidth="1.3"
+          />
           <path
             d="M 7 37 L 7 25 L 11 21 L 29 21 L 33 25 L 33 37 Z"
             fill="rgba(15, 23, 42, 0.75)"
@@ -283,7 +336,14 @@ function LandmarkGlyph({ kind }: { kind: LandmarkKind }) {
             stroke="rgba(253, 230, 138, 0.9)"
             strokeWidth="1.3"
           />
-          <line x1="4" y1="39" x2="36" y2="39" stroke="rgba(255,255,255,0.65)" strokeWidth="1.2" />
+          <line
+            x1="4"
+            y1="39"
+            x2="36"
+            y2="39"
+            stroke="rgba(255,255,255,0.65)"
+            strokeWidth="1.2"
+          />
         </g>
       );
 
@@ -373,7 +433,13 @@ function JourneyCanvas({ config }: { config: JourneyConfig }) {
             <stop offset="100%" stopColor="rgba(2, 6, 23, 0)" />
           </radialGradient>
 
-          <filter id={blurFilterId} x="-10%" y="-10%" width="120%" height="120%">
+          <filter
+            id={blurFilterId}
+            x="-10%"
+            y="-10%"
+            width="120%"
+            height="120%"
+          >
             <feGaussianBlur stdDeviation="4.5" />
           </filter>
         </defs>
@@ -681,8 +747,18 @@ function JourneyCanvas({ config }: { config: JourneyConfig }) {
             <circle cx="21" cy="6" r="1.4" fill="rgba(254, 240, 138, 1)" />
 
             {/* Rear crimson tail-light embers */}
-            <circle cx="-21.5" cy="-6.5" r="1.3" fill="rgba(248, 113, 113, 0.95)" />
-            <circle cx="-21.5" cy="6.5" r="1.3" fill="rgba(248, 113, 113, 0.95)" />
+            <circle
+              cx="-21.5"
+              cy="-6.5"
+              r="1.3"
+              fill="rgba(248, 113, 113, 0.95)"
+            />
+            <circle
+              cx="-21.5"
+              cy="6.5"
+              r="1.3"
+              fill="rgba(248, 113, 113, 0.95)"
+            />
           </g>
         </g>
       </svg>
@@ -692,7 +768,10 @@ function JourneyCanvas({ config }: { config: JourneyConfig }) {
 
 export function JourneyBackground() {
   return (
-    <div aria-hidden="true" className="journey-bg pointer-events-none absolute inset-0">
+    <div
+      aria-hidden="true"
+      className="journey-bg pointer-events-none absolute inset-0"
+    >
       {JOURNEY_PRESETS.map((preset) => (
         <JourneyCanvas key={preset.prefix} config={preset} />
       ))}

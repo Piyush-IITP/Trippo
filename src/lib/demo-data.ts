@@ -61,6 +61,11 @@ export function createRajasthanDemoBundle(): TripBundle {
       display_name: 'Aman',
       email: 'aman@trippo.demo',
       upi_id: 'aman.sharma@okaxis',
+      upi_number: '9876543210',
+      bank_account_name: 'Aman Sharma',
+      bank_name: 'HDFC Bank',
+      bank_account_number: '50100482910421',
+      bank_ifsc: 'HDFC0000240',
       role: 'admin',
       joined_at: '2026-03-01T08:00:00.000Z',
       left_at: null,
@@ -73,6 +78,11 @@ export function createRajasthanDemoBundle(): TripBundle {
       display_name: 'Riya',
       email: 'riya@trippo.demo',
       upi_id: 'riya.verma@okicici',
+      upi_number: '9820112233',
+      bank_account_name: 'Riya Verma',
+      bank_name: 'ICICI Bank',
+      bank_account_number: '000401542980',
+      bank_ifsc: 'ICIC0000004',
       role: 'member',
       joined_at: '2026-03-01T08:00:00.000Z',
       left_at: null,
@@ -156,7 +166,8 @@ export function createRajasthanDemoBundle(): TripBundle {
       arrival_at: '2026-03-03T15:15:00.000Z',
       departure_at: '2026-03-05T07:30:00.000Z',
       duration_hours: 40,
-      notes: 'Neha joins Day 4 morning! Sunset café, camel safari & scooter ride',
+      notes:
+        'Neha joins Day 4 morning! Sunset café, camel safari & scooter ride',
       lat: 26.4897,
       lng: 74.5511,
       updated_at: now,
@@ -187,7 +198,10 @@ export function createRajasthanDemoBundle(): TripBundle {
     participants: string[];
     isFixedCost?: boolean;
   }): ExpenseWithSplits => {
-    const shareMap = calculateEqualSplit(params.amountMinor, params.participants);
+    const shareMap = calculateEqualSplit(
+      params.amountMinor,
+      params.participants
+    );
     return {
       id: params.id,
       trip_id: DEMO_TRIP_ID,
@@ -203,7 +217,7 @@ export function createRajasthanDemoBundle(): TripBundle {
       created_at: params.date,
       updated_at: params.date,
       splits: Object.entries(shareMap).map(([member_id, share_minor], idx) => ({
-        id: `${params.id}-sp-${idx + 1}`,
+        id: `66666666-6666-4666-8666-66666666${params.id.slice(-2)}${String(idx + 1).padStart(2, '0')}`,
         expense_id: params.id,
         member_id,
         share_minor,
@@ -274,25 +288,35 @@ export function createRajasthanDemoBundle(): TripBundle {
 
   const activities: TripActivity[] = [
     {
-      id: '55555555-5555-4555-8555-555555555501',
-      trip_id: DEMO_TRIP_ID,
-      actor_name: 'Aman',
-      action: 'Created Royal Rajasthan Roadtrip (Delhi → Udaipur)',
-      created_at: '2026-03-01T08:00:00.000Z',
-    },
-    {
-      id: '55555555-5555-4555-8555-555555555502',
-      trip_id: DEMO_TRIP_ID,
-      actor_name: 'Aman',
-      action: 'Added fixed upfront cost "Jaipur Heritage Hotel" (₹9,000)',
-      created_at: '2026-03-01T11:00:00.000Z',
-    },
-    {
-      id: '55555555-5555-4555-8555-555555555503',
+      id: '55555555-5555-4555-8555-555555555508',
       trip_id: DEMO_TRIP_ID,
       actor_name: 'Riya',
-      action: 'Added "Chokhi Dhani Jaipur Dinner" (₹2,400 split 3 ways)',
-      created_at: '2026-03-02T20:30:00.000Z',
+      action:
+        'Added expense "Udaipur Lake Pichola Lunch" (₹2,000 split 4 ways)',
+      created_at: '2026-03-05T13:30:00.000Z',
+    },
+    {
+      id: '55555555-5555-4555-8555-555555555507',
+      trip_id: DEMO_TRIP_ID,
+      actor_name: 'Karan',
+      action:
+        'Added expense "Scooter Rental" (₹1,200 split 4 ways including Neha)',
+      created_at: '2026-03-04T11:00:00.000Z',
+    },
+    {
+      id: '55555555-5555-4555-8555-555555555506',
+      trip_id: DEMO_TRIP_ID,
+      actor_name: 'Neha',
+      action: 'Joined the trip on Day 4 via invite code RAJASTHAN6',
+      created_at: '2026-03-04T09:00:00.000Z',
+    },
+    {
+      id: '55555555-5555-4555-8555-555555555505',
+      trip_id: DEMO_TRIP_ID,
+      actor_name: 'Aman',
+      action:
+        'Added expense "Pushkar Camel Safari & Sunset Café" (₹1,500 split 3 ways)',
+      created_at: '2026-03-03T17:15:00.000Z',
     },
     {
       id: '55555555-5555-4555-8555-555555555504',
@@ -302,18 +326,26 @@ export function createRajasthanDemoBundle(): TripBundle {
       created_at: '2026-03-03T10:15:00.000Z',
     },
     {
-      id: '55555555-5555-4555-8555-555555555505',
+      id: '55555555-5555-4555-8555-555555555503',
       trip_id: DEMO_TRIP_ID,
-      actor_name: 'Neha',
-      action: 'Joined the trip on Day 4 via invite code RAJASTHAN6',
-      created_at: '2026-03-04T09:00:00.000Z',
+      actor_name: 'Riya',
+      action:
+        'Added expense "Chokhi Dhani Jaipur Dinner" (₹2,400 split 3 ways)',
+      created_at: '2026-03-02T20:30:00.000Z',
     },
     {
-      id: '55555555-5555-4555-8555-555555555506',
+      id: '55555555-5555-4555-8555-555555555502',
       trip_id: DEMO_TRIP_ID,
-      actor_name: 'Karan',
-      action: 'Added "Scooter Rental" (₹1,200 split 4 ways including Neha)',
-      created_at: '2026-03-04T11:00:00.000Z',
+      actor_name: 'Aman',
+      action: 'Added fixed upfront expense "Jaipur Heritage Hotel" (₹9,000)',
+      created_at: '2026-03-01T11:00:00.000Z',
+    },
+    {
+      id: '55555555-5555-4555-8555-555555555501',
+      trip_id: DEMO_TRIP_ID,
+      actor_name: 'Aman',
+      action: 'Created Royal Rajasthan Roadtrip (Delhi → Udaipur)',
+      created_at: '2026-03-01T08:00:00.000Z',
     },
   ];
 

@@ -13,11 +13,75 @@ export interface ParsedExpenseDraft {
 }
 
 const CATEGORY_KEYWORDS: Record<ExpenseCategory, string[]> = {
-  stay: ['hotel', 'hostel', 'stay', 'room', 'resort', 'airbnb', 'villa', 'camp', 'booking', 'lodge'],
-  food: ['dinner', 'lunch', 'breakfast', 'food', 'cafe', 'coffee', 'chai', 'drinks', 'meal', 'snacks', 'thali', 'restaurant', 'pizza'],
-  transport: ['cab', 'taxi', 'uber', 'ola', 'auto', 'train', 'flight', 'bus', 'fuel', 'petrol', 'diesel', 'scooter', 'bike', 'rental', 'toll', 'metro'],
-  activities: ['ticket', 'safari', 'fort', 'museum', 'entry', 'boating', 'trek', 'show', 'guide', 'paragliding', 'activity', 'tour'],
-  shopping: ['shop', 'shopping', 'souvenir', 'market', 'clothes', 'handicraft', 'gift', 'bazaar'],
+  stay: [
+    'hotel',
+    'hostel',
+    'stay',
+    'room',
+    'resort',
+    'airbnb',
+    'villa',
+    'camp',
+    'booking',
+    'lodge',
+  ],
+  food: [
+    'dinner',
+    'lunch',
+    'breakfast',
+    'food',
+    'cafe',
+    'coffee',
+    'chai',
+    'drinks',
+    'meal',
+    'snacks',
+    'thali',
+    'restaurant',
+    'pizza',
+  ],
+  transport: [
+    'cab',
+    'taxi',
+    'uber',
+    'ola',
+    'auto',
+    'train',
+    'flight',
+    'bus',
+    'fuel',
+    'petrol',
+    'diesel',
+    'scooter',
+    'bike',
+    'rental',
+    'toll',
+    'metro',
+  ],
+  activities: [
+    'ticket',
+    'safari',
+    'fort',
+    'museum',
+    'entry',
+    'boating',
+    'trek',
+    'show',
+    'guide',
+    'paragliding',
+    'activity',
+    'tour',
+  ],
+  shopping: [
+    'shop',
+    'shopping',
+    'souvenir',
+    'market',
+    'clothes',
+    'handicraft',
+    'gift',
+    'bazaar',
+  ],
   other: [],
 };
 
@@ -49,7 +113,8 @@ export function parseExpenseDeterministic(
   // 2. Detect payer (prefer member name appearing before "paid" or first mentioned member)
   let paidByMemberId: string | null = null;
   const paidVerbIdx = lower.indexOf(' paid');
-  const searchPayerZone = paidVerbIdx > 0 ? lower.slice(0, paidVerbIdx + 5) : lower;
+  const searchPayerZone =
+    paidVerbIdx > 0 ? lower.slice(0, paidVerbIdx + 5) : lower;
 
   for (const member of members) {
     const firstName = member.display_name.toLowerCase().split(' ')[0];
@@ -91,7 +156,11 @@ export function parseExpenseDeterministic(
     ExpenseCategory,
     string[],
   ][]) {
-    if (keywords.some((kw) => new RegExp(`\\b${escapeRegExp(kw)}\\b`, 'i').test(lower))) {
+    if (
+      keywords.some((kw) =>
+        new RegExp(`\\b${escapeRegExp(kw)}\\b`, 'i').test(lower)
+      )
+    ) {
       category = cat;
       break;
     }
@@ -113,7 +182,10 @@ export function parseExpenseDeterministic(
   } else {
     title = normalized
       .replace(amountRegex, '')
-      .replace(/\b(?:paid|for|split|equally|equal|between|among|only|fixed|cost|upfront)\b/gi, '')
+      .replace(
+        /\b(?:paid|for|split|equally|equal|between|among|only|fixed|cost|upfront)\b/gi,
+        ''
+      )
       .replace(/\s+/g, ' ')
       .trim();
   }

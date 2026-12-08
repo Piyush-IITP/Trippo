@@ -28,7 +28,11 @@ export function formatMoney(
     maximumFractionDigits: 2,
   });
 
-  const prefix = isNegative ? '-' : options?.showSign && minorAmount > 0 ? '+' : '';
+  const prefix = isNegative
+    ? '-'
+    : options?.showSign && minorAmount > 0
+      ? '+'
+      : '';
   return `${prefix}${cfg.symbol}${formattedNumber}`;
 }
 
@@ -146,18 +150,19 @@ export const TRAVEL_MODE_META: Record<
 export function buildUpiUri(params: {
   upiId: string;
   payeeName: string;
-  amountMinor: number;
+  amountMinor?: number;
   tripName: string;
   currency?: string;
 }): string {
-  const amount = (params.amountMinor / 100).toFixed(2);
   const query = new URLSearchParams({
     pa: params.upiId,
     pn: params.payeeName,
-    am: amount,
     cu: params.currency || 'INR',
     tn: `Trippo - ${params.tripName}`.slice(0, 50),
   });
+  if (params.amountMinor && params.amountMinor > 0) {
+    query.set('am', (params.amountMinor / 100).toFixed(2));
+  }
   return `upi://pay?${query.toString()}`;
 }
 

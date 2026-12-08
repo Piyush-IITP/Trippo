@@ -161,10 +161,14 @@ export default function JoinTripPage() {
 
               <form onSubmit={handleJoin} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/70">
+                  <label
+                    htmlFor="join-display-name"
+                    className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/70"
+                  >
                     Your Name *
                   </label>
                   <Input
+                    id="join-display-name"
                     required
                     placeholder="e.g., Neha Kapoor"
                     value={displayName}
@@ -173,10 +177,14 @@ export default function JoinTripPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/70">
+                  <label
+                    htmlFor="join-upi-id"
+                    className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/70"
+                  >
                     UPI ID (Optional, for getting paid back)
                   </label>
                   <Input
+                    id="join-upi-id"
                     placeholder="e.g., neha@oksbi"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
@@ -184,10 +192,14 @@ export default function JoinTripPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/70">
+                  <label
+                    htmlFor="join-email"
+                    className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/70"
+                  >
                     Email (Optional)
                   </label>
                   <Input
+                    id="join-email"
                     type="email"
                     placeholder="neha@example.com"
                     value={email}
@@ -196,18 +208,22 @@ export default function JoinTripPage() {
                 </div>
 
                 <div className="border-l-2 border-emerald-400/75 pl-3.5 py-1">
-                  <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75">
+                  <label
+                    htmlFor="join-timestamp"
+                    className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/75"
+                  >
                     <Clock className="h-3.5 w-3.5 text-emerald-300" />
                     Join Timestamp (Defaults to Now)
                   </label>
                   <Input
+                    id="join-timestamp"
                     type="datetime-local"
                     value={customJoinTime}
                     onChange={(e) => setCustomJoinTime(e.target.value)}
                   />
                   <p className="mt-1.5 text-[11px] text-white/55">
-                    Trippo automatically excludes you from expenses dated
-                    before your join time.
+                    Trippo automatically excludes you from expenses dated before
+                    your join time.
                   </p>
                 </div>
 

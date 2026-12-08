@@ -19,6 +19,7 @@ import { MapPin, Plus } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { TRAVEL_MODE_META, toDatetimeLocalValue } from '@/lib/format';
+import { estimateLegTravel } from '@/lib/route';
 import {
   deleteRouteStop,
   insertRouteStop,
@@ -110,7 +111,7 @@ export function RoutePlanner({
         ...s,
         stop_order: idx,
         travel_mode_from_prev:
-          idx === 0 ? null : s.travel_mode_from_prev ?? 'car',
+          idx === 0 ? null : (s.travel_mode_from_prev ?? 'car'),
       })
     );
     void persistNewOrder(reordered);
@@ -123,7 +124,7 @@ export function RoutePlanner({
       ...s,
       stop_order: idx,
       travel_mode_from_prev:
-        idx === 0 ? null : s.travel_mode_from_prev ?? 'car',
+        idx === 0 ? null : (s.travel_mode_from_prev ?? 'car'),
     }));
     void persistNewOrder(reordered);
   }
@@ -296,6 +297,11 @@ export function RoutePlanner({
                   {idx > 0 && (
                     <TravelModeConnector
                       mode={stop.travel_mode_from_prev ?? 'car'}
+                      estimate={estimateLegTravel(
+                        orderedStops[idx - 1],
+                        stop,
+                        stop.travel_mode_from_prev ?? 'car'
+                      )}
                       disabled={isClosed}
                       onChangeMode={(mode) => handleChangeLegMode(stop, mode)}
                       onInsertStopBetween={() =>
@@ -349,12 +355,15 @@ export function RoutePlanner({
       >
         <form onSubmit={handleInsertSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-white/75">
+            <label
+              htmlFor="stop-insert-name"
+              className="mb-1 block text-xs font-semibold text-white/75"
+            >
               City / Stop Name *
             </label>
             <Input
+              id="stop-insert-name"
               required
-              autoFocus
               placeholder="e.g., Ajmer"
               value={newStopName}
               onChange={(e) => setNewStopName(e.target.value)}
@@ -367,10 +376,14 @@ export function RoutePlanner({
             }`}
           >
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="stop-insert-incoming-mode"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Travel Mode ({prevStopName} → New Stop)
               </label>
               <Select
+                id="stop-insert-incoming-mode"
                 value={newIncomingMode}
                 onChange={(e) =>
                   setNewIncomingMode(e.target.value as TravelMode)
@@ -386,10 +399,14 @@ export function RoutePlanner({
 
             {nextStopName && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-white/75">
+                <label
+                  htmlFor="stop-insert-next-mode"
+                  className="mb-1 block text-xs font-semibold text-white/75"
+                >
                   Next Leg Mode (New Stop → {nextStopName})
                 </label>
                 <Select
+                  id="stop-insert-next-mode"
                   value={newNextMode}
                   onChange={(e) => setNewNextMode(e.target.value as TravelMode)}
                 >
@@ -405,20 +422,28 @@ export function RoutePlanner({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="stop-insert-arrival"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Arrival (Optional)
               </label>
               <Input
+                id="stop-insert-arrival"
                 type="datetime-local"
                 value={newArrival}
                 onChange={(e) => setNewArrival(e.target.value)}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="stop-insert-departure"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Departure (Optional)
               </label>
               <Input
+                id="stop-insert-departure"
                 type="datetime-local"
                 value={newDeparture}
                 onChange={(e) => setNewDeparture(e.target.value)}
@@ -428,10 +453,14 @@ export function RoutePlanner({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="stop-insert-duration"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Stay (Hours)
               </label>
               <Input
+                id="stop-insert-duration"
                 type="number"
                 step="0.5"
                 min="0"
@@ -441,10 +470,14 @@ export function RoutePlanner({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="stop-insert-notes"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Notes
               </label>
               <Input
+                id="stop-insert-notes"
                 placeholder="e.g., Quick lunch & Dargah visit"
                 value={newNotes}
                 onChange={(e) => setNewNotes(e.target.value)}
@@ -475,10 +508,14 @@ export function RoutePlanner({
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-white/75">
+            <label
+              htmlFor="stop-edit-name"
+              className="mb-1 block text-xs font-semibold text-white/75"
+            >
               Stop Name *
             </label>
             <Input
+              id="stop-edit-name"
               required
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
@@ -487,20 +524,28 @@ export function RoutePlanner({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="stop-edit-arrival"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Arrival Date & Time
               </label>
               <Input
+                id="stop-edit-arrival"
                 type="datetime-local"
                 value={editArrival}
                 onChange={(e) => setEditArrival(e.target.value)}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="stop-edit-departure"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Departure Date & Time
               </label>
               <Input
+                id="stop-edit-departure"
                 type="datetime-local"
                 value={editDeparture}
                 onChange={(e) => setEditDeparture(e.target.value)}
@@ -509,10 +554,14 @@ export function RoutePlanner({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-white/75">
+            <label
+              htmlFor="stop-edit-duration"
+              className="mb-1 block text-xs font-semibold text-white/75"
+            >
               Duration of Stay (Hours)
             </label>
             <Input
+              id="stop-edit-duration"
               type="number"
               step="0.5"
               min="0"
@@ -522,10 +571,14 @@ export function RoutePlanner({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-white/75">
+            <label
+              htmlFor="stop-edit-notes"
+              className="mb-1 block text-xs font-semibold text-white/75"
+            >
               Notes & Booking Info
             </label>
             <Textarea
+              id="stop-edit-notes"
               placeholder="Train number, hotel check-in details, must-visit spots..."
               value={editNotes}
               onChange={(e) => setEditNotes(e.target.value)}

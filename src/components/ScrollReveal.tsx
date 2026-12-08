@@ -96,7 +96,10 @@ export function HeroScrollVanish({
         opacity,
         transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
       }}
-      className={cn('transition-transform duration-75 ease-out will-change-transform', className)}
+      className={cn(
+        'transition-transform duration-75 ease-out will-change-transform',
+        className
+      )}
     >
       {children}
     </div>

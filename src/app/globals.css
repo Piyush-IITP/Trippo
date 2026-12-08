@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -16,8 +16,11 @@ html.dark {
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Plus Jakarta Sans", "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans:
+    'Plus Jakarta Sans', 'Inter', 'Segoe UI', ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 html,
@@ -241,7 +244,7 @@ html.dark textarea {
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
@@ -315,7 +318,7 @@ html.dark textarea {
 }
 
 @property --border-angle {
-  syntax: "<angle>";
+  syntax: '<angle>';
   inherits: false;
   initial-value: 0deg;
 }
@@ -363,7 +366,7 @@ html.dark textarea {
 }
 
 .btn-tactile::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -386,7 +389,7 @@ html.dark textarea {
   html.trippo-cursor-active body,
   html.trippo-cursor-active a,
   html.trippo-cursor-active button,
-  html.trippo-cursor-active [role="button"],
+  html.trippo-cursor-active [role='button'],
   html.trippo-cursor-active label[for] {
     cursor: none !important;
   }
@@ -394,7 +397,7 @@ html.dark textarea {
   html.trippo-cursor-active input,
   html.trippo-cursor-active textarea,
   html.trippo-cursor-active select,
-  html.trippo-cursor-active [contenteditable="true"] {
+  html.trippo-cursor-active [contenteditable='true'] {
     cursor: text !important;
   }
 
@@ -428,6 +431,44 @@ html.dark textarea {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.trippo-leaflet {
+  touch-action: none !important;
+}
+
+.trippo-map-dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(195deg) brightness(92%) contrast(94%)
+    saturate(85%);
+}
+
+.trippo-leaflet .leaflet-bar {
+  border: 1px solid rgba(34, 211, 238, 0.45) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.2) !important;
+}
+
+.trippo-leaflet .leaflet-bar a {
+  background-color: rgba(6, 24, 36, 0.88) !important;
+  color: #ecfeff !important;
+  border-bottom-color: rgba(34, 211, 238, 0.22) !important;
+  backdrop-filter: blur(8px);
+}
+
+.trippo-leaflet .leaflet-bar a:hover {
+  background-color: rgba(34, 211, 238, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.trippo-leaflet .leaflet-control-attribution {
+  background: rgba(6, 24, 36, 0.72) !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  font-size: 10px !important;
+}
+
+.trippo-leaflet .leaflet-control-attribution a {
+  color: rgba(165, 243, 252, 0.85) !important;
 }
 
 @media print {

@@ -72,20 +72,21 @@ export function InviteModal({ open, onClose, trip }: InviteModalProps) {
         </div>
 
         <div>
-          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-white/75">
+          <label
+            htmlFor="invite-share-url"
+            className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-white/75"
+          >
             <Link2 className="h-3.5 w-3.5 text-emerald-300" />
             Shareable Invite URL
           </label>
           <div className="flex items-center gap-2">
             <input
+              id="invite-share-url"
               readOnly
               value={joinUrl}
               className="h-10 flex-1 rounded-lg border border-white/20 bg-white/[0.06] px-3 font-mono text-xs text-white/85 focus:outline-none"
             />
-            <Button
-              size="sm"
-              onClick={() => copyText(joinUrl, 'url')}
-            >
+            <Button size="sm" onClick={() => copyText(joinUrl, 'url')}>
               {copiedUrl ? (
                 <Check className="h-4 w-4" />
               ) : (
@@ -101,7 +102,10 @@ export function InviteModal({ open, onClose, trip }: InviteModalProps) {
             <QrCode className="h-3.5 w-3.5 text-emerald-300" />
             Scan to Join Trip
           </div>
-          <div className="rounded-xl bg-white p-2.5">
+          <div
+            className="rounded-xl p-2.5"
+            style={{ backgroundColor: '#ffffff' }}
+          >
             <QRCodeSVG value={joinUrl} size={140} level="M" />
           </div>
         </div>

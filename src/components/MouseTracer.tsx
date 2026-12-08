@@ -68,7 +68,9 @@ export function MouseTracer() {
     function isTextOrMapEl(el: EventTarget | null): boolean {
       if (!(el instanceof Element)) return false;
       return Boolean(
-        el.closest('input, textarea, select, [contenteditable="true"], .leaflet-container')
+        el.closest(
+          'input, textarea, select, [contenteditable="true"], .leaflet-container'
+        )
       );
     }
 
@@ -204,7 +206,10 @@ export function MouseTracer() {
       document.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('pointerup', onPointerUp);
-      document.documentElement.removeEventListener('mouseleave', onPointerLeave);
+      document.documentElement.removeEventListener(
+        'mouseleave',
+        onPointerLeave
+      );
       document.documentElement.classList.remove('trippo-cursor-active');
     };
   }, []);

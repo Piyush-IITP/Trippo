@@ -21,8 +21,11 @@ import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { AuthGatePanel } from '@/components/AuthGatePanel';
+import { AvatarPickerModal } from '@/components/AvatarPickerModal';
 import { ScenicShell } from '@/components/ScenicShell';
+import { ThemeToggleSwitch } from '@/components/ThemeToggleSwitch';
 import { Button } from '@/components/ui/button';
+import { getDefaultAvatarForName } from '@/lib/avatars';
 import {
   applyTheme,
   getSavedNotificationPref,
@@ -80,8 +83,8 @@ export default function ProfilePage() {
   const [activeSection, setActiveSection] = React.useState<
     'profile' | 'payment'
   >('profile');
-  const [themeMenuOpen, setThemeMenuOpen] = React.useState(false);
   const [notifMenuOpen, setNotifMenuOpen] = React.useState(false);
+  const [avatarPickerOpen, setAvatarPickerOpen] = React.useState(false);
 
   // Editable Profile fields
   const [displayName, setDisplayName] = React.useState('');
@@ -146,13 +149,25 @@ export default function ProfilePage() {
     });
   }, [populateForm]);
 
+  async function persistAvatarChoice(nextAvatar: string) {
+    setAvatarData(nextAvatar);
+    try {
+      const updated = await updateUserProfile({ avatar_data: nextAvatar });
+      setProfile(updated);
+      toast.success('Profile icon updated!');
+      setAvatarPickerOpen(false);
+    } catch {
+      toast.success('Profile icon selected — click Save Change to persist');
+      setAvatarPickerOpen(false);
+    }
+  }
+
   async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
       const compressed = await compressImageToDataUrl(file, 256);
-      setAvatarData(compressed);
-      toast.success('Profile photo selected — click Save Change to persist');
+      await persistAvatarChoice(compressed);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Invalid image file');
     }
@@ -172,7 +187,6 @@ export default function ProfilePage() {
 
   async function handleThemeChange(nextTheme: ThemePref) {
     setThemePref(nextTheme);
-    setThemeMenuOpen(false);
     applyTheme(nextTheme);
     try {
       const updated = await updateUserProfile({ theme_pref: nextTheme });
@@ -234,7 +248,9 @@ export default function ProfilePage() {
           : 'Profile details saved!'
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save changes');
+      toast.error(
+        err instanceof Error ? err.message : 'Failed to save changes'
+      );
     } finally {
       setSaving(false);
     }
@@ -322,48 +338,26 @@ export default function ProfilePage() {
                   </button>
 
                   {/* Theme right on front menu */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setThemeMenuOpen((v) => !v);
-                        setNotifMenuOpen(false);
-                      }}
-                      className="flex w-full items-center justify-between border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white cursor-pointer"
-                    >
-                      <span className="flex items-center gap-3">
-                        {themePref === 'dark' ? (
-                          <Moon className="h-4 w-4 text-amber-300" />
-                        ) : (
-                          <Sun className="h-4 w-4 text-amber-200" />
-                        )}
-                        Theme
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-white/60">
+                  <div className="flex w-full items-center justify-between border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-white/80">
+                    <span className="flex items-center gap-3">
+                      {themePref === 'dark' ? (
+                        <Moon className="h-4 w-4 text-sky-300" />
+                      ) : (
+                        <Sun className="h-4 w-4 text-cyan-300" />
+                      )}
+                      <span>Theme</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
                         {themePref === 'dark' ? 'Dark' : 'Light'}
-                        <ChevronDown className="h-3.5 w-3.5" />
                       </span>
-                    </button>
-
-                    {themeMenuOpen && (
-                      <div className="absolute right-2 top-11 z-20 w-28 overflow-hidden border border-white/20 bg-neutral-950/95 py-1 shadow-2xl backdrop-blur-xl">
-                        {(['light', 'dark'] as const).map((opt) => (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => void handleThemeChange(opt)}
-                            className={`flex w-full items-center justify-between px-3 py-2 text-xs font-semibold capitalize transition-colors hover:bg-white/10 cursor-pointer ${
-                              themePref === opt
-                                ? 'text-emerald-300'
-                                : 'text-white/80'
-                            }`}
-                          >
-                            <span>{opt === 'dark' ? 'Dark' : 'Light'}</span>
-                            {themePref === opt && <span>✓</span>}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                    </span>
+                    <ThemeToggleSwitch
+                      theme={themePref}
+                      onToggle={() =>
+                        void handleThemeChange(
+                          themePref === 'dark' ? 'light' : 'dark'
+                        )
+                      }
+                    />
                   </div>
 
                   {/* Notification row with Allow / Mute dropdown popover */}
@@ -372,7 +366,6 @@ export default function ProfilePage() {
                       type="button"
                       onClick={() => {
                         setNotifMenuOpen((v) => !v);
-                        setThemeMenuOpen(false);
                       }}
                       className="flex w-full items-center justify-between border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white cursor-pointer"
                     >
@@ -436,19 +429,23 @@ export default function ProfilePage() {
                       <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-6">
                         <div className="flex items-center gap-4">
                           <div className="relative">
-                            <AvatarCircle
-                              name={displayName || profile.display_name}
-                              avatarData={avatarData}
-                              size="lg"
-                            />
                             <button
                               type="button"
-                              onClick={() => avatarInputRef.current?.click()}
-                              aria-label="Upload profile photo"
-                              title="Change profile photo"
-                              className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-white/25 bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 cursor-pointer"
+                              onClick={() => setAvatarPickerOpen(true)}
+                              aria-label="Choose profile icon"
+                              className="group relative rounded-full cursor-pointer"
                             >
-                              <Pencil className="h-3 w-3" />
+                              <AvatarCircle
+                                name={displayName || profile.display_name}
+                                avatarData={avatarData}
+                                size="lg"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-cyan-400/70 bg-[#061824] text-cyan-200 shadow-sm transition-colors group-hover:border-cyan-300 group-hover:bg-cyan-400/20"
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </span>
                             </button>
                             <input
                               ref={avatarInputRef}
@@ -467,9 +464,18 @@ export default function ProfilePage() {
                             <h1 className="mt-0.5 text-base font-bold text-white sm:text-lg">
                               {displayName || profile.display_name}
                             </h1>
-                            <p className="text-xs text-white/60 sm:text-sm">
-                              {subtitle}
-                            </p>
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <p className="text-xs text-white/60 sm:text-sm">
+                                {subtitle}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => setAvatarPickerOpen(true)}
+                                className="text-[11px] font-semibold text-cyan-300 underline decoration-cyan-400/40 underline-offset-4 hover:text-cyan-200 cursor-pointer"
+                              >
+                                Choose Icon / Upload Photo
+                              </button>
+                            </div>
                           </div>
                         </div>
 
@@ -678,7 +684,8 @@ export default function ProfilePage() {
                             <img
                               src={upiQrData}
                               alt="Uploaded UPI QR code"
-                              className="h-24 w-24 rounded-lg border border-white/25 bg-white p-1 object-contain"
+                              style={{ backgroundColor: '#ffffff' }}
+                              className="h-24 w-24 rounded-lg border border-white/25 p-1 object-contain"
                             />
                             <div className="text-xs text-white/75">
                               <div className="font-semibold text-white">
@@ -711,6 +718,16 @@ export default function ProfilePage() {
           </div>
         )}
       </main>
+
+      {/* Choose Preset Avatar or Select Image from File Modal */}
+      <AvatarPickerModal
+        open={avatarPickerOpen && Boolean(profile)}
+        onClose={() => setAvatarPickerOpen(false)}
+        displayName={displayName || profile?.display_name || 'Trippo'}
+        currentAvatarData={avatarData}
+        onSelectPreset={(src) => void persistAvatarChoice(src)}
+        onTriggerFileUpload={() => avatarInputRef.current?.click()}
+      />
     </ScenicShell>
   );
 }
@@ -749,21 +766,13 @@ function AvatarCircle({
   size: 'md' | 'lg';
 }) {
   const dim = size === 'lg' ? 'h-14 w-14 text-lg' : 'h-11 w-11 text-sm';
-  if (avatarData) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={avatarData}
-        alt={name}
-        className={`${dim} rounded-full border border-white/25 object-cover`}
-      />
-    );
-  }
+  const effectiveAvatar = avatarData || getDefaultAvatarForName(name);
   return (
-    <div
-      className={`${dim} flex shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 font-bold text-white shadow-xs`}
-    >
-      {name.slice(0, 2).toUpperCase()}
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={effectiveAvatar}
+      alt={name}
+      className={`${dim} rounded-full border border-cyan-400/65 object-cover shadow-[0_0_12px_rgba(34,211,238,0.22)]`}
+    />
   );
 }

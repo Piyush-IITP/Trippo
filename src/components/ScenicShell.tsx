@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import * as React from 'react';
 import { Footer } from './Footer';
 import { JourneyBackground } from './JourneyBackground';
@@ -28,12 +29,14 @@ export function ScenicShell({
     >
       {/* Full-Page Animated Scenic Background + Aerial 3D Bus Route */}
       <div className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-roadtrip.jpg"
+        <Image
+          src="/images/hero-roadtrip.webp"
           alt=""
           aria-hidden="true"
-          className="animate-ken-burns h-full w-full object-cover object-center"
+          fill
+          priority
+          sizes="100vw"
+          className="animate-ken-burns object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/72 via-neutral-950/58 to-neutral-950/92 transition-colors duration-300 dark:from-black/82 dark:via-neutral-950/72 dark:to-black/96" />
         <div className="animate-ambient-drift absolute -right-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-amber-500/12 blur-3xl" />

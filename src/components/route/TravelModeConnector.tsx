@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 import { TRAVEL_MODE_META } from '@/lib/format';
+import type { LegTravelEstimate } from '@/lib/route';
 import type { TravelMode } from '@/lib/types';
 
 export function TravelModeIcon({
@@ -38,6 +39,7 @@ export function TravelModeIcon({
 
 interface TravelModeConnectorProps {
   mode: TravelMode;
+  estimate?: LegTravelEstimate | null;
   disabled?: boolean;
   onChangeMode: (nextMode: TravelMode) => void;
   onInsertStopBetween: () => void;
@@ -45,6 +47,7 @@ interface TravelModeConnectorProps {
 
 export function TravelModeConnector({
   mode,
+  estimate,
   disabled,
   onChangeMode,
   onInsertStopBetween,
@@ -78,6 +81,12 @@ export function TravelModeConnector({
             ))}
           </select>
         </div>
+
+        {estimate && (
+          <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white/75 tabular-nums">
+            ~{estimate.durationLabel} · {estimate.distanceKm} km approx.
+          </span>
+        )}
 
         {!disabled && (
           <button

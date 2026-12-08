@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowRight, LogOut, Mail, Phone, ShieldCheck } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import * as React from 'react';
 import { toast } from 'sonner';
@@ -53,12 +54,14 @@ export default function AuthPage() {
     <div className="relative min-h-screen overflow-x-clip bg-neutral-950 text-white">
       {/* Full-Page Animated Scenic Background + Aerial 3D Coach Bus Loop */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-roadtrip.jpg"
+        <Image
+          src="/images/hero-roadtrip.webp"
           alt=""
           aria-hidden="true"
-          className="animate-ken-burns h-full w-full object-cover object-center"
+          fill
+          priority
+          sizes="100vw"
+          className="animate-ken-burns object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-neutral-950/55 to-neutral-950/92" />
         <div className="animate-ambient-drift absolute -right-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-amber-500/15 blur-3xl" />
@@ -97,8 +100,8 @@ export default function AuthPage() {
                   </h1>
 
                   <p className="text-xs leading-relaxed text-white/70 sm:text-sm">
-                    Your itineraries, split preferences, and UPI payout info
-                    are synced and ready across every group trip.
+                    Your itineraries, split preferences, and UPI payout info are
+                    synced and ready across every group trip.
                   </p>
                 </div>
 
@@ -129,16 +132,16 @@ export default function AuthPage() {
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <Link href="/trips" className="flex-1 min-w-[140px]">
-                      <Button className="h-11 w-full rounded-full bg-white font-bold text-neutral-950 hover:bg-neutral-100">
+                      <Button className="h-11 w-full font-bold">
                         Open My Trips
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="h-4 w-4 text-cyan-300" />
                       </Button>
                     </Link>
 
                     <Link href="/profile" className="flex-1 min-w-[130px]">
                       <Button
                         variant="outline"
-                        className="h-11 w-full rounded-full border-white/25 bg-white/[0.06] font-semibold text-white hover:border-white/45 hover:bg-white/[0.14]"
+                        className="h-11 w-full font-semibold"
                       >
                         My Profile
                       </Button>
@@ -149,7 +152,7 @@ export default function AuthPage() {
                       variant="ghost"
                       onClick={handleSignOut}
                       title="Sign Out"
-                      className="h-11 rounded-full px-4 text-white/75 hover:bg-white/10 hover:text-white"
+                      className="h-11 px-4"
                     >
                       <LogOut className="h-4 w-4" />
                     </Button>

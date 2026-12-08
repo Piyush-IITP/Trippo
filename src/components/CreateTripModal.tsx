@@ -57,8 +57,15 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !origin.trim() || !destination.trim() || !creatorName.trim()) {
-      toast.error('Please fill in trip name, origin, destination, and your name');
+    if (
+      !name.trim() ||
+      !origin.trim() ||
+      !destination.trim() ||
+      !creatorName.trim()
+    ) {
+      toast.error(
+        'Please fill in trip name, origin, destination, and your name'
+      );
       return;
     }
     if (endDate < startDate) {
@@ -100,10 +107,14 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-white/75">
+          <label
+            htmlFor="create-trip-name"
+            className="mb-1.5 block text-xs font-semibold text-white/75"
+          >
             Trip Name *
           </label>
           <Input
+            id="create-trip-name"
             placeholder="e.g., Goa Beach Escape or Spiti Valley Loop"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -113,11 +124,15 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+            <label
+              htmlFor="create-trip-origin"
+              className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75"
+            >
               <MapPin className="h-3.5 w-3.5 text-emerald-300" />
               Origin *
             </label>
             <Input
+              id="create-trip-origin"
               placeholder="e.g., Mumbai"
               value={origin}
               onChange={(e) => setOrigin(e.target.value)}
@@ -125,11 +140,15 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
             />
           </div>
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+            <label
+              htmlFor="create-trip-destination"
+              className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75"
+            >
               <MapPin className="h-3.5 w-3.5 text-amber-300" />
               Destination *
             </label>
             <Input
+              id="create-trip-destination"
               placeholder="e.g., Goa"
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
@@ -140,11 +159,15 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+            <label
+              htmlFor="create-trip-start-date"
+              className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75"
+            >
               <Calendar className="h-3.5 w-3.5 text-white/50" />
               Start Date *
             </label>
             <Input
+              id="create-trip-start-date"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
@@ -152,11 +175,15 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
             />
           </div>
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+            <label
+              htmlFor="create-trip-end-date"
+              className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75"
+            >
               <Calendar className="h-3.5 w-3.5 text-white/50" />
               End Date *
             </label>
             <Input
+              id="create-trip-end-date"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
@@ -167,10 +194,14 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-white/75">
+            <label
+              htmlFor="create-trip-currency"
+              className="mb-1.5 block text-xs font-semibold text-white/75"
+            >
               Base Currency
             </label>
             <Select
+              id="create-trip-currency"
               value={baseCurrency}
               onChange={(e) => setBaseCurrency(e.target.value)}
             >
@@ -182,11 +213,15 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
             </Select>
           </div>
           <div>
-            <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75">
+            <label
+              htmlFor="create-trip-mode"
+              className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-white/75"
+            >
               <Plane className="h-3.5 w-3.5 text-white/50" />
               Initial Travel Mode
             </label>
             <Select
+              id="create-trip-mode"
               value={travelMode}
               onChange={(e) => setTravelMode(e.target.value as TravelMode)}
             >
@@ -206,10 +241,14 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-white/65">
+              <label
+                htmlFor="create-trip-creator-name"
+                className="mb-1 block text-xs font-medium text-white/65"
+              >
                 Your Name *
               </label>
               <Input
+                id="create-trip-creator-name"
                 placeholder="e.g., Aman"
                 value={creatorName}
                 onChange={(e) => setCreatorName(e.target.value)}
@@ -217,10 +256,14 @@ export function CreateTripModal({ open, onClose }: CreateTripModalProps) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-white/65">
+              <label
+                htmlFor="create-trip-creator-upi"
+                className="mb-1 block text-xs font-medium text-white/65"
+              >
                 UPI ID (Optional, for QR payback)
               </label>
               <Input
+                id="create-trip-creator-upi"
                 placeholder="e.g., aman@okaxis"
                 value={creatorUpi}
                 onChange={(e) => setCreatorUpi(e.target.value)}

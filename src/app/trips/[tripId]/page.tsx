@@ -31,7 +31,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatDateShort, formatDateTimeReadable, formatMoney } from '@/lib/format';
+import { isSettlementExpense } from '@/lib/finance';
+import {
+  formatDateShort,
+  formatDateTimeReadable,
+  formatMoney,
+} from '@/lib/format';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import {
   getDemoPersonaId,
@@ -43,7 +48,8 @@ import {
 } from '@/lib/trip-store';
 import type { ExpenseWithSplits, TripBundle, TripMember } from '@/lib/types';
 
-type WorkspaceTab = 'route' | 'expenses' | 'settlement' | 'members' | 'activity';
+type WorkspaceTab =
+  'route' | 'expenses' | 'settlement' | 'members' | 'activity';
 
 export default function TripWorkspacePage() {
   const params = useParams<{ tripId: string }>();
@@ -209,7 +215,11 @@ export default function TripWorkspacePage() {
   }
 
   const { trip, members, stops, expenses, activities } = bundle;
-  const totalMinor = expenses.reduce((sum, e) => sum + e.amount_minor, 0);
+  const spendingExpenses = expenses.filter((e) => !isSettlementExpense(e));
+  const totalMinor = spendingExpenses.reduce(
+    (sum, e) => sum + e.amount_minor,
+    0
+  );
 
   const navItems: Array<{
     id: WorkspaceTab;
@@ -230,7 +240,7 @@ export default function TripWorkspacePage() {
       label: 'Expenses',
       shortLabel: 'Expenses',
       icon: <Receipt className="h-4 w-4" />,
-      badge: expenses.length,
+      badge: spendingExpenses.length,
     },
     {
       id: 'settlement',
@@ -260,14 +270,14 @@ export default function TripWorkspacePage() {
         trip.status === 'active' ? (
           <Button
             size="sm"
+            className="hidden sm:inline-flex"
             onClick={() => {
               setEditingExpense(null);
               setExpenseModalOpen(true);
             }}
           >
             <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Add Expense</span>
-            <span className="sm:hidden">Expense</span>
+            <span>Add Expense</span>
           </Button>
         ) : undefined
       }
@@ -292,7 +302,6 @@ export default function TripWorkspacePage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-            <span>Acting as:</span>
             <Badge variant={isAdmin ? 'indigo' : 'default'}>
               {activeMember?.display_name ?? 'Guest'} (
               {isAdmin ? 'Admin' : 'Member'})
@@ -430,7 +439,9 @@ export default function TripWorkspacePage() {
                   )}
                   <span
                     className={`absolute inset-x-0 bottom-0 h-[1.5px] origin-left bg-white transition-transform duration-300 ${
-                      active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100 group-hover:opacity-60'
+                      active
+                        ? 'scale-x-100'
+                        : 'scale-x-0 group-hover:scale-x-100 group-hover:opacity-60'
                     }`}
                   />
                 </button>

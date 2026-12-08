@@ -30,7 +30,9 @@ export function applyTheme(theme: ThemePref) {
   window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
 }
 
-export function subscribeTheme(onChange: (theme: ThemePref) => void): () => void {
+export function subscribeTheme(
+  onChange: (theme: ThemePref) => void
+): () => void {
   if (typeof window === 'undefined') return () => {};
   const handler = () => onChange(getSavedTheme());
   window.addEventListener(THEME_EVENT, handler);

@@ -22,6 +22,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDateShort } from '@/lib/format';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
 import {
   getActiveProfile,
   listTrips,
@@ -93,9 +94,11 @@ export default function TripsDashboardPage() {
     router.push(`/join/${encodeURIComponent(cleaned)}`);
   }
 
+  const debouncedQuery = useDebouncedValue(query, 180);
+
   const filteredTrips = trips.filter((t) => {
     const matchesStatus = statusFilter === 'all' || t.status === statusFilter;
-    const q = query.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     const matchesQuery =
       !q ||
       t.name.toLowerCase().includes(q) ||
@@ -175,6 +178,7 @@ export default function TripsDashboardPage() {
                 <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-white/45" />
                 <Input
                   placeholder="Search trip name, city, or code..."
+                  aria-label="Search trips by name, city, or join code"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="pl-9"
@@ -209,6 +213,7 @@ export default function TripsDashboardPage() {
               <form onSubmit={handleJoin} className="flex gap-2 sm:col-span-4">
                 <Input
                   placeholder="Join code"
+                  aria-label="Trip invite join code"
                   value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                   className="font-mono uppercase"
@@ -254,7 +259,10 @@ export default function TripsDashboardPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredTrips.map((trip, idx) => (
                   <RevealOnScroll key={trip.id} delayMs={(idx % 3) * 80}>
-                    <Link href={`/trips/${trip.id}`} className="group block h-full">
+                    <Link
+                      href={`/trips/${trip.id}`}
+                      className="group block h-full"
+                    >
                       <div className="relative flex h-full flex-col justify-between border border-white/15 bg-black/45 p-5 text-white backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:border-white/40 hover:bg-black/60">
                         <div>
                           <div className="flex items-start justify-between gap-2">

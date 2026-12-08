@@ -1,24 +1,18 @@
 'use client';
 
-import {
-  Compass,
-  Moon,
-  Sun,
-  Wifi,
-  WifiOff,
-} from 'lucide-react';
+import { Wifi, WifiOff } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
-import { applyTheme, getSavedTheme, subscribeTheme } from '@/lib/theme';
+import { BrandLogo } from '@/components/BrandLogo';
+import { getDefaultAvatarForName } from '@/lib/avatars';
 import {
   getActiveProfile,
   getStorageMode,
   refreshActiveProfile,
   subscribeAuth,
-  updateUserProfile,
 } from '@/lib/trip-store';
-import type { AppProfile, ThemePref } from '@/lib/types';
+import type { AppProfile } from '@/lib/types';
 
 function NavUnderlinedContent({ label }: { label: string }) {
   return (
@@ -49,36 +43,19 @@ export function Navbar({
   const pathname = usePathname();
   const [mode, setMode] = React.useState<'supabase' | 'local'>('local');
   const [profile, setProfile] = React.useState<AppProfile | null>(null);
-  const [theme, setTheme] = React.useState<ThemePref>('light');
 
   React.useEffect(() => {
     setMode(getStorageMode());
     setProfile(getActiveProfile());
-    setTheme(getSavedTheme());
     void refreshActiveProfile().then((p) => setProfile(p));
 
     const unsubAuth = subscribeAuth(() => {
       setProfile(getActiveProfile());
     });
-    const unsubTheme = subscribeTheme((next) => setTheme(next));
     return () => {
       unsubAuth();
-      unsubTheme();
     };
   }, []);
-
-  async function handleToggleTheme() {
-    const next: ThemePref = theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    setTheme(next);
-    if (profile) {
-      try {
-        await updateUserProfile({ theme_pref: next });
-      } catch {
-        // Theme already applied visually
-      }
-    }
-  }
 
   function handleOpenTerms() {
     const hasFooterOnPage =
@@ -122,15 +99,7 @@ export function Navbar({
                 isOverlay ? 'text-white' : 'text-neutral-950 dark:text-white'
               }`}
             >
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                  isOverlay
-                    ? 'bg-white text-neutral-950'
-                    : 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950'
-                }`}
-              >
-                <Compass className="h-4 w-4" />
-              </span>
+              <BrandLogo className="h-8 w-8 sm:h-9 sm:w-9" />
               <span className="text-base font-extrabold tracking-tight sm:text-lg">
                 Trippo
               </span>
@@ -162,33 +131,7 @@ export function Navbar({
             </span>
           </div>
 
-          <nav className="flex items-center gap-2.5 sm:gap-5 shrink-0">
-            <button
-              type="button"
-              onClick={handleToggleTheme}
-              aria-label={
-                theme === 'dark'
-                  ? 'Switch to Light theme'
-                  : 'Switch to Dark theme'
-              }
-              title={
-                theme === 'dark'
-                  ? 'Switch to Light theme'
-                  : 'Switch to Dark theme'
-              }
-              className={`inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border transition-all active:scale-90 cursor-pointer ${
-                isOverlay
-                  ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
-                  : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800'
-              }`}
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-amber-400" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </button>
-
+          <nav className="flex items-center gap-3 sm:gap-5 shrink-0">
             {profile && (
               <Link href="/trips" className={`inline-flex ${navLinkClass}`}>
                 <NavUnderlinedContent label="My Trips" />
@@ -210,33 +153,35 @@ export function Navbar({
               <NavUnderlinedContent label="Terms" />
             </button>
 
-            {rightSlot}
+            {rightSlot && <div className="hidden sm:flex">{rightSlot}</div>}
 
             {profile ? (
               <Link
                 href="/profile"
-                className={`inline-flex h-8 sm:h-9 max-w-[118px] sm:max-w-[180px] items-center gap-1.5 rounded-full border px-2.5 sm:px-3 text-xs font-semibold transition-all active:scale-95 ${
-                  isOverlay
-                    ? 'border-white/30 bg-white text-neutral-950 hover:bg-neutral-100'
-                    : 'border-neutral-900/15 bg-neutral-950 text-white hover:bg-neutral-800 dark:border-white/20 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200'
-                }`}
-                title="Open Profile"
+                aria-label={`${profile.display_name} profile`}
+                title={`${profile.display_name} · Profile & Avatar`}
+                className="btn-tactile relative inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-cyan-400/85 bg-[#061824]/85 p-0.5 backdrop-blur-md shadow-[0_0_16px_rgba(34,211,238,0.32),inset_0_0_10px_rgba(34,211,238,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.55)] active:scale-95"
               >
-                {profile.avatar_data ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={profile.avatar_data}
-                    alt={profile.display_name}
-                    className="h-4.5 w-4.5 sm:h-5 sm:w-5 shrink-0 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-                )}
-                <span className="truncate">{profile.display_name}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={
+                    profile.avatar_data ||
+                    getDefaultAvatarForName(profile.display_name)
+                  }
+                  alt={profile.display_name}
+                  className="h-full w-full rounded-full object-cover"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border border-[#061824] bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.95)]"
+                />
               </Link>
             ) : (
-              <Link href="/auth" className={`inline-flex ${navLinkClass}`}>
-                <NavUnderlinedContent label="Sign In" />
+              <Link
+                href="/auth"
+                className="btn-tactile inline-flex h-8 sm:h-9 items-center justify-center rounded-xl border border-cyan-400/85 bg-[#061824]/80 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase text-white backdrop-blur-md shadow-[0_0_15px_rgba(34,211,238,0.28),inset_0_0_10px_rgba(34,211,238,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-300 hover:bg-cyan-400/18 hover:shadow-[0_0_24px_rgba(34,211,238,0.48)] active:scale-95"
+              >
+                Sign In
               </Link>
             )}
           </nav>

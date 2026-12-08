@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  ArrowRight,
-  Compass,
-  Info,
-  Phone,
-  ShieldCheck,
-  User,
-} from 'lucide-react';
+import { ArrowRight, Info, Phone, ShieldCheck, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { toast } from 'sonner';
@@ -19,6 +12,7 @@ import {
   signInWithMobile,
 } from '@/lib/trip-store';
 import type { AppProfile } from '@/lib/types';
+import { BrandLogo } from './BrandLogo';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
@@ -164,7 +158,13 @@ export function AuthGatePanel({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
           </span>
-          <span className={isOverlay ? 'text-white/75' : 'text-neutral-600 dark:text-neutral-300'}>
+          <span
+            className={
+              isOverlay
+                ? 'text-white/75'
+                : 'text-neutral-600 dark:text-neutral-300'
+            }
+          >
             Instant Sign In
           </span>
         </div>
@@ -183,11 +183,12 @@ export function AuthGatePanel({
       {/* Mobile Form (No OTP) */}
       <form onSubmit={handleMobileSubmit} className="space-y-3.5">
         <div>
-          <label className={labelClass}>
+          <label htmlFor="auth-display-name" className={labelClass}>
             <User className="h-3.5 w-3.5" />
             Your Name *
           </label>
           <Input
+            id="auth-display-name"
             required
             placeholder="e.g., Aman Sharma"
             pattern="[A-Za-z0-9 ]+"
@@ -202,11 +203,12 @@ export function AuthGatePanel({
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
-            <label className={labelClass}>
+            <label htmlFor="auth-mobile-number" className={labelClass}>
               <Phone className="h-3.5 w-3.5" />
               Mobile Number *
             </label>
             <Input
+              id="auth-mobile-number"
               required
               type="tel"
               inputMode="numeric"
@@ -224,8 +226,11 @@ export function AuthGatePanel({
           </div>
 
           <div>
-            <label className={labelClass}>UPI ID (Optional)</label>
+            <label htmlFor="auth-upi-id" className={labelClass}>
+              UPI ID (Optional)
+            </label>
             <Input
+              id="auth-upi-id"
               placeholder="aman@okaxis"
               pattern="[^\s@]+@[^\s@]+"
               title="UPI ID must contain @ (e.g., aman@okaxis)"
@@ -255,9 +260,7 @@ export function AuthGatePanel({
       <div className="flex items-center gap-3 py-1">
         <span
           className={`h-px flex-1 ${
-            isOverlay
-              ? 'bg-white/15'
-              : 'bg-neutral-200 dark:bg-neutral-800'
+            isOverlay ? 'bg-white/15' : 'bg-neutral-200 dark:bg-neutral-800'
           }`}
         />
         <span
@@ -269,9 +272,7 @@ export function AuthGatePanel({
         </span>
         <span
           className={`h-px flex-1 ${
-            isOverlay
-              ? 'bg-white/15'
-              : 'bg-neutral-200 dark:bg-neutral-800'
+            isOverlay ? 'bg-white/15' : 'bg-neutral-200 dark:bg-neutral-800'
           }`}
         />
       </div>
@@ -372,7 +373,7 @@ export function AuthGatePanel({
                 : 'text-neutral-800 hover:text-neutral-950 dark:text-neutral-200 dark:hover:text-white'
             }`}
           >
-            <Compass className="h-3.5 w-3.5" />
+            <BrandLogo className="h-4 w-4" />
             <span>
               {launchingDemo
                 ? 'Loading Rajasthan Demo...'
@@ -413,7 +414,11 @@ export function AuthGatePanel({
 
 function GoogleIcon() {
   return (
-    <svg className="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      className="h-4.5 w-4.5 shrink-0"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
       <path
         fill="#EA4335"
         d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.2 14.6 2.3 12 2.3 6.6 2.3 2.3 6.6 2.3 12s4.3 9.7 9.7 9.7c5.6 0 9.3-3.9 9.3-9.5 0-.6-.1-1.1-.2-1.6H12z"

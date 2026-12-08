@@ -11,6 +11,8 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import {
   calculateEqualSplit,
+  calculatePercentSplit,
+  calculateSharesSplit,
   getEligibleMembers,
   getMemberEligibility,
   toMinorUnits,
@@ -80,11 +82,28 @@ export function AddExpenseModal({
   const [exactInputs, setExactInputs] = React.useState<Record<string, string>>(
     {}
   );
+  const [shareInputs, setShareInputs] = React.useState<Record<string, string>>(
+    {}
+  );
+  const [percentInputs, setPercentInputs] = React.useState<
+    Record<string, string>
+  >({});
   const [saving, setSaving] = React.useState(false);
+
+  const tripTz = trip.timezone || 'Asia/Kolkata';
 
   // Initialize form when modal opens or switches between new/edit
   React.useEffect(() => {
     if (!open) return;
+
+    const defaultShares: Record<string, string> = {};
+    const defaultPercents: Record<string, string> = {};
+    const equalPct =
+      members.length > 0 ? (100 / members.length).toFixed(2) : '0';
+    members.forEach((m) => {
+      defaultShares[m.id] = '1';
+      defaultPercents[m.id] = equalPct;
+    });
 
     if (editingExpense) {
       setNlInput('');
@@ -106,8 +125,18 @@ export function AddExpenseModal({
       for (const m of members) {
         const found = editingExpense.splits.find((s) => s.member_id === m.id);
         exactMap[m.id] = found ? (found.share_minor / 100).toFixed(2) : '0';
+        if (found && editingExpense.amount_minor > 0) {
+          defaultPercents[m.id] = (
+            (found.share_minor * 100) /
+            editingExpense.amount_minor
+          ).toFixed(2);
+        } else {
+          defaultPercents[m.id] = '0';
+        }
       }
       setExactInputs(exactMap);
+      setShareInputs(defaultShares);
+      setPercentInputs(defaultPercents);
     } else {
       const defaultDate = toDatetimeLocalValue(new Date().toISOString());
       setNlInput(initialNlText ?? '');
@@ -123,16 +152,23 @@ export function AddExpenseModal({
       const eligible = getEligibleMembers(
         members,
         new Date(defaultDate || Date.now()),
-        false
+        false,
+        tripTz
       );
       setSelectedMemberIds(eligible.map((m) => m.id));
       const emptyExact: Record<string, string> = {};
+      const selSet = new Set(eligible.map((m) => m.id));
+      const selPct =
+        eligible.length > 0 ? (100 / eligible.length).toFixed(2) : '0';
       members.forEach((m) => {
         emptyExact[m.id] = '';
+        defaultPercents[m.id] = selSet.has(m.id) ? selPct : '0';
       });
       setExactInputs(emptyExact);
+      setShareInputs(defaultShares);
+      setPercentInputs(defaultPercents);
     }
-  }, [open, editingExpense, members, activeMember?.id, initialNlText]);
+  }, [open, editingExpense, members, activeMember?.id, initialNlText, tripTz]);
 
   // Re-evaluate eligibility when expenseDate or isFixedCost changes (for new expenses or non-overridden edits)
   const parsedExpenseDate = React.useMemo(() => {
@@ -144,9 +180,9 @@ export function AddExpenseModal({
   const eligibilityList = React.useMemo(
     () =>
       members.map((m) =>
-        getMemberEligibility(m, parsedExpenseDate, isFixedCost)
+        getMemberEligibility(m, parsedExpenseDate, isFixedCost, tripTz)
       ),
-    [members, parsedExpenseDate, isFixedCost]
+    [members, parsedExpenseDate, isFixedCost, tripTz]
   );
 
   // Auto-sync selected participants when date / fixed-cost toggles on a fresh expense
@@ -155,7 +191,7 @@ export function AddExpenseModal({
     setIsFixedCost(nextFixed);
     const dt = new Date(nextDate || Date.now());
     const nextEligibleIds = new Set(
-      getEligibleMembers(members, dt, nextFixed).map((m) => m.id)
+      getEligibleMembers(members, dt, nextFixed, tripTz).map((m) => m.id)
     );
     setSelectedMemberIds((prev) => {
       if (!overrideIneligible) {
@@ -195,7 +231,8 @@ export function AddExpenseModal({
         const eligible = getEligibleMembers(
           members,
           parsedExpenseDate,
-          draft.isFixedCost
+          draft.isFixedCost,
+          tripTz
         );
         setSelectedMemberIds(eligible.map((m) => m.id));
       }
@@ -222,13 +259,68 @@ export function AddExpenseModal({
     }
   }, [amountInput]);
 
-  // Live split preview
+  // Live split previews across Equal / Shares / Percent / Exact
   const equalPreview = React.useMemo(() => {
-    if (splitType !== 'equal' || totalMinor <= 0 || selectedMemberIds.length === 0) {
+    if (
+      splitType !== 'equal' ||
+      totalMinor <= 0 ||
+      selectedMemberIds.length === 0
+    ) {
       return {} as Record<string, number>;
     }
-    return calculateEqualSplit(totalMinor, selectedMemberIds);
-  }, [splitType, totalMinor, selectedMemberIds]);
+    return calculateEqualSplit(totalMinor, selectedMemberIds, paidById);
+  }, [splitType, totalMinor, selectedMemberIds, paidById]);
+
+  const sharesWeightsMap = React.useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const id of selectedMemberIds) {
+      const parsed = Number(shareInputs[id] ?? '1');
+      if (Number.isFinite(parsed) && parsed > 0) out[id] = parsed;
+    }
+    return out;
+  }, [selectedMemberIds, shareInputs]);
+
+  const sharesPreview = React.useMemo(() => {
+    if (
+      splitType !== 'shares' ||
+      totalMinor <= 0 ||
+      Object.keys(sharesWeightsMap).length === 0
+    ) {
+      return {} as Record<string, number>;
+    }
+    try {
+      return calculateSharesSplit(totalMinor, sharesWeightsMap, paidById);
+    } catch {
+      return {} as Record<string, number>;
+    }
+  }, [splitType, totalMinor, sharesWeightsMap, paidById]);
+
+  const percentMap = React.useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const id of selectedMemberIds) {
+      const parsed = Number(percentInputs[id] ?? '0');
+      if (Number.isFinite(parsed) && parsed >= 0) out[id] = parsed;
+    }
+    return out;
+  }, [selectedMemberIds, percentInputs]);
+
+  const totalPercent = React.useMemo(
+    () => Object.values(percentMap).reduce((sum, p) => sum + p, 0),
+    [percentMap]
+  );
+
+  const percentValid = Math.abs(totalPercent - 100) < 0.02;
+
+  const percentPreview = React.useMemo(() => {
+    if (splitType !== 'percent' || totalMinor <= 0 || !percentValid) {
+      return {} as Record<string, number>;
+    }
+    try {
+      return calculatePercentSplit(totalMinor, percentMap, paidById);
+    } catch {
+      return {} as Record<string, number>;
+    }
+  }, [splitType, totalMinor, percentValid, percentMap, paidById]);
 
   const exactSharesMinor = React.useMemo(() => {
     const out: Record<string, number> = {};
@@ -299,11 +391,47 @@ export function AddExpenseModal({
 
     let finalSplits: Array<{ member_id: string; share_minor: number }> = [];
     if (splitType === 'equal') {
-      const shareMap = calculateEqualSplit(totalMinor, selectedMemberIds);
-      finalSplits = Object.entries(shareMap).map(([member_id, share_minor]) => ({
-        member_id,
-        share_minor,
-      }));
+      const shareMap = calculateEqualSplit(
+        totalMinor,
+        selectedMemberIds,
+        paidById
+      );
+      finalSplits = Object.entries(shareMap).map(
+        ([member_id, share_minor]) => ({
+          member_id,
+          share_minor,
+        })
+      );
+    } else if (splitType === 'shares') {
+      if (Object.keys(sharesWeightsMap).length === 0) {
+        toast.error(
+          'Enter positive share weights for at least one participant'
+        );
+        return;
+      }
+      const shareMap = calculateSharesSplit(
+        totalMinor,
+        sharesWeightsMap,
+        paidById
+      );
+      finalSplits = Object.entries(shareMap).map(
+        ([member_id, share_minor]) => ({
+          member_id,
+          share_minor,
+        })
+      );
+    } else if (splitType === 'percent') {
+      if (!percentValid) {
+        toast.error('Percentages must add up to exactly 100%');
+        return;
+      }
+      const shareMap = calculatePercentSplit(totalMinor, percentMap, paidById);
+      finalSplits = Object.entries(shareMap).map(
+        ([member_id, share_minor]) => ({
+          member_id,
+          share_minor,
+        })
+      );
     } else {
       if (!exactValidation.valid) {
         toast.error(
@@ -344,7 +472,9 @@ export function AddExpenseModal({
       onSaved();
       onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save expense');
+      toast.error(
+        err instanceof Error ? err.message : 'Failed to save expense'
+      );
     } finally {
       setSaving(false);
     }
@@ -362,12 +492,16 @@ export function AddExpenseModal({
         {/* Natural Language Quick-Add */}
         {!editingExpense && (
           <div className="border-l-2 border-emerald-400/80 bg-white/[0.04] p-3">
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+            <label
+              htmlFor="expense-nl-input"
+              className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-emerald-300"
+            >
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
               Quick-Add Sentence (Optional)
             </label>
             <div className="flex gap-2">
               <Input
+                id="expense-nl-input"
                 placeholder='e.g. "Riya paid 2400 for Jaipur dinner split equally"'
                 value={nlInput}
                 onChange={(e) => setNlInput(e.target.value)}
@@ -394,10 +528,14 @@ export function AddExpenseModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
             <div className="sm:col-span-7">
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="expense-title-input"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Description *
               </label>
               <Input
+                id="expense-title-input"
                 required
                 placeholder="e.g., Jaipur Dinner, Hotel Advance"
                 value={title}
@@ -406,10 +544,14 @@ export function AddExpenseModal({
             </div>
 
             <div className="sm:col-span-5">
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="expense-amount-input"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Amount ({currencySymbol}) *
               </label>
               <Input
+                id="expense-amount-input"
                 required
                 inputMode="decimal"
                 placeholder="0.00"
@@ -422,10 +564,17 @@ export function AddExpenseModal({
 
           {/* Category Quick Pills */}
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-white/75">
+            <span
+              id="expense-category-label"
+              className="mb-1.5 block text-xs font-semibold text-white/75"
+            >
               Category
-            </label>
-            <div className="flex flex-wrap gap-1.5">
+            </span>
+            <div
+              role="group"
+              aria-labelledby="expense-category-label"
+              className="flex flex-wrap gap-1.5"
+            >
               {(Object.keys(CATEGORY_META) as ExpenseCategory[]).map((cat) => {
                 const meta = CATEGORY_META[cat];
                 const active = category === cat;
@@ -434,10 +583,10 @@ export function AddExpenseModal({
                     key={cat}
                     type="button"
                     onClick={() => setCategory(cat)}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                       active
-                        ? 'border-white bg-white text-neutral-950'
-                        : 'border-white/20 bg-white/[0.06] text-white/75 hover:bg-white/15 hover:text-white'
+                        ? 'border-cyan-400/85 bg-[#061824]/85 text-white shadow-[0_0_12px_rgba(34,211,238,0.3)]'
+                        : 'border-white/20 bg-white/[0.06] text-white/75 hover:border-cyan-300/50 hover:bg-cyan-400/10 hover:text-white'
                     }`}
                   >
                     {meta.label}
@@ -449,10 +598,14 @@ export function AddExpenseModal({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="expense-paidby-select"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Paid By *
               </label>
               <Select
+                id="expense-paidby-select"
                 value={paidById}
                 onChange={(e) => setPaidById(e.target.value)}
               >
@@ -466,10 +619,14 @@ export function AddExpenseModal({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="expense-date-input"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Expense Date &amp; Time
               </label>
               <Input
+                id="expense-date-input"
                 type="datetime-local"
                 value={expenseDate}
                 onChange={(e) =>
@@ -493,24 +650,38 @@ export function AddExpenseModal({
               <span>Upfront / Fixed Cost (Hotel, Train booking)</span>
             </label>
 
-            <div className="inline-flex border border-white/15 bg-black/50 p-0.5 text-xs font-semibold">
-              {(['equal', 'exact'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => {
-                    setSplitType(mode);
-                    if (mode === 'exact') handleAutoFillEqualIntoExact();
-                  }}
-                  className={`px-3 py-1 capitalize transition-all cursor-pointer ${
-                    splitType === mode
-                      ? 'bg-white text-neutral-950'
-                      : 'text-white/65 hover:text-white'
-                  }`}
-                >
-                  {mode} Split
-                </button>
-              ))}
+            <div className="inline-flex flex-wrap border border-white/15 bg-black/50 p-0.5 text-xs font-semibold">
+              {(['equal', 'shares', 'percent', 'exact'] as const).map(
+                (mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => {
+                      setSplitType(mode);
+                      if (mode === 'exact') handleAutoFillEqualIntoExact();
+                      if (mode === 'percent' && selectedMemberIds.length > 0) {
+                        const nextPct: Record<string, string> = {};
+                        const evenPct = (
+                          100 / selectedMemberIds.length
+                        ).toFixed(2);
+                        members.forEach((m) => {
+                          nextPct[m.id] = selectedMemberIds.includes(m.id)
+                            ? evenPct
+                            : '0';
+                        });
+                        setPercentInputs(nextPct);
+                      }
+                    }}
+                    className={`rounded-lg px-2.5 py-1 capitalize transition-all cursor-pointer ${
+                      splitType === mode
+                        ? 'border border-cyan-400/80 bg-[#061824]/85 text-white shadow-[0_0_10px_rgba(34,211,238,0.28)]'
+                        : 'text-white/65 hover:text-white'
+                    }`}
+                  >
+                    {mode}
+                  </button>
+                )
+              )}
             </div>
           </div>
 
@@ -524,9 +695,7 @@ export function AddExpenseModal({
               {splitType === 'exact' && totalMinor > 0 && (
                 <span
                   className={`font-mono text-xs font-bold ${
-                    exactValidation.valid
-                      ? 'text-emerald-300'
-                      : 'text-rose-300'
+                    exactValidation.valid ? 'text-emerald-300' : 'text-rose-300'
                   }`}
                 >
                   Remaining:{' '}
@@ -534,6 +703,16 @@ export function AddExpenseModal({
                     exactValidation.remainingMinor,
                     trip.base_currency
                   )}
+                </span>
+              )}
+
+              {splitType === 'percent' && (
+                <span
+                  className={`font-mono text-xs font-bold ${
+                    percentValid ? 'text-emerald-300' : 'text-rose-300'
+                  }`}
+                >
+                  Total: {totalPercent.toFixed(1)}% / 100%
                 </span>
               )}
             </div>
@@ -598,15 +777,90 @@ export function AddExpenseModal({
                           ? formatMoney(equalShare, trip.base_currency)
                           : formatMoney(0, trip.base_currency)}
                       </span>
+                    ) : splitType === 'shares' ? (
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[11px] text-white/65 tabular-nums">
+                          {checked && totalMinor > 0
+                            ? formatMoney(
+                                sharesPreview[member.id] ?? 0,
+                                trip.base_currency
+                              )
+                            : formatMoney(0, trip.base_currency)}
+                        </span>
+                        <div className="w-20">
+                          <Input
+                            type="number"
+                            step="0.5"
+                            min="0"
+                            aria-label={`${member.display_name} weight share`}
+                            disabled={!checked}
+                            placeholder="1"
+                            value={
+                              checked ? (shareInputs[member.id] ?? '1') : '0'
+                            }
+                            onChange={(e) =>
+                              setShareInputs((prev) => ({
+                                ...prev,
+                                [member.id]: e.target.value,
+                              }))
+                            }
+                            className="h-8 text-right font-mono text-xs"
+                          />
+                        </div>
+                      </div>
+                    ) : splitType === 'percent' ? (
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[11px] text-white/65 tabular-nums">
+                          {checked && totalMinor > 0 && percentValid
+                            ? formatMoney(
+                                percentPreview[member.id] ?? 0,
+                                trip.base_currency
+                              )
+                            : formatMoney(0, trip.base_currency)}
+                        </span>
+                        <div className="relative w-24">
+                          <Input
+                            type="number"
+                            step="0.1"
+                            min="0"
+                            max="100"
+                            aria-label={`${member.display_name} percentage share`}
+                            aria-describedby={
+                              !percentValid ? 'expense-split-error' : undefined
+                            }
+                            disabled={!checked}
+                            placeholder="0"
+                            value={
+                              checked ? (percentInputs[member.id] ?? '') : '0'
+                            }
+                            onChange={(e) =>
+                              setPercentInputs((prev) => ({
+                                ...prev,
+                                [member.id]: e.target.value,
+                              }))
+                            }
+                            className="h-8 pr-6 text-right font-mono text-xs"
+                          />
+                          <span className="pointer-events-none absolute right-2 top-2 text-[11px] text-white/45">
+                            %
+                          </span>
+                        </div>
+                      </div>
                     ) : (
                       <div className="w-28">
                         <Input
                           type="number"
                           step="0.01"
                           min="0"
+                          aria-label={`${member.display_name} exact amount`}
+                          aria-describedby={
+                            !exactValidation.valid && totalMinor > 0
+                              ? 'expense-split-error'
+                              : undefined
+                          }
                           disabled={!checked}
                           placeholder="0.00"
-                          value={checked ? exactInputs[member.id] ?? '' : '0'}
+                          value={checked ? (exactInputs[member.id] ?? '') : '0'}
                           onChange={(e) =>
                             setExactInputs((prev) => ({
                               ...prev,
@@ -622,15 +876,34 @@ export function AddExpenseModal({
               })}
             </div>
 
-            {splitType === 'exact' && !exactValidation.valid && totalMinor > 0 && (
-              <div className="flex items-center gap-1.5 text-xs font-medium text-rose-300">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                <span>
-                  Exact shares must sum to{' '}
-                  {formatMoney(totalMinor, trip.base_currency)} before saving.
-                </span>
-              </div>
-            )}
+            <div aria-live="polite" className="min-h-[1rem]">
+              {splitType === 'exact' &&
+                !exactValidation.valid &&
+                totalMinor > 0 && (
+                  <div
+                    id="expense-split-error"
+                    role="alert"
+                    className="flex items-center gap-1.5 text-xs font-medium text-rose-300"
+                  >
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      Exact shares must sum to{' '}
+                      {formatMoney(totalMinor, trip.base_currency)} before
+                      saving.
+                    </span>
+                  </div>
+                )}
+              {splitType === 'percent' && !percentValid && totalMinor > 0 && (
+                <div
+                  id="expense-split-error"
+                  role="alert"
+                  className="flex items-center gap-1.5 text-xs font-medium text-rose-300"
+                >
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                  <span>Percentages must add up to 100% before saving.</span>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-white/15 pt-3">
@@ -643,14 +916,17 @@ export function AddExpenseModal({
                 saving ||
                 totalMinor <= 0 ||
                 selectedMemberIds.length === 0 ||
-                (splitType === 'exact' && !exactValidation.valid)
+                (splitType === 'exact' && !exactValidation.valid) ||
+                (splitType === 'percent' && !percentValid) ||
+                (splitType === 'shares' &&
+                  Object.keys(sharesWeightsMap).length === 0)
               }
             >
               {saving
                 ? 'Saving...'
                 : editingExpense
-                ? 'Save Changes'
-                : 'Add Expense'}
+                  ? 'Save Changes'
+                  : 'Add Expense'}
             </Button>
           </div>
         </form>

@@ -361,10 +361,14 @@ export function MemberList({
       >
         <form onSubmit={handleAddMember} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-white/75">
+            <label
+              htmlFor="member-add-name"
+              className="mb-1 block text-xs font-semibold text-white/75"
+            >
               Name *
             </label>
             <Input
+              id="member-add-name"
               required
               placeholder="e.g., Priya"
               value={newName}
@@ -373,10 +377,14 @@ export function MemberList({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="member-add-role"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 Role
               </label>
               <Select
+                id="member-add-role"
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value as MemberRole)}
               >
@@ -385,10 +393,14 @@ export function MemberList({
               </Select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-white/75">
+              <label
+                htmlFor="member-add-upi"
+                className="mb-1 block text-xs font-semibold text-white/75"
+              >
                 UPI ID (Optional)
               </label>
               <Input
+                id="member-add-upi"
                 placeholder="priya@okicici"
                 value={newUpi}
                 onChange={(e) => setNewUpi(e.target.value)}
@@ -396,10 +408,14 @@ export function MemberList({
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-white/75">
+            <label
+              htmlFor="member-add-joined-at"
+              className="mb-1 block text-xs font-semibold text-white/75"
+            >
               Joined At
             </label>
             <Input
+              id="member-add-joined-at"
               type="datetime-local"
               value={newJoinedAt}
               onChange={(e) => setNewJoinedAt(e.target.value)}
@@ -429,10 +445,14 @@ export function MemberList({
       >
         <form onSubmit={handleConfirmLeft} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-white/75">
+            <label
+              htmlFor="member-leave-timestamp"
+              className="mb-1 block text-xs font-semibold text-white/75"
+            >
               Departure Date & Time
             </label>
             <Input
+              id="member-leave-timestamp"
               type="datetime-local"
               required
               value={leaveTimestamp}
@@ -463,10 +483,14 @@ export function MemberList({
       >
         <form onSubmit={handleSaveUpi} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-white/75">
+            <label
+              htmlFor="member-upi-handle"
+              className="mb-1 block text-xs font-semibold text-white/75"
+            >
               UPI Handle
             </label>
             <Input
+              id="member-upi-handle"
               placeholder="name@okaxis"
               value={upiDraft}
               onChange={(e) => setUpiDraft(e.target.value)}

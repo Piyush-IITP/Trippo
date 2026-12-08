@@ -80,7 +80,10 @@ export interface InsertStopInput {
 }
 
 function generateId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+  if (
+    typeof crypto !== 'undefined' &&
+    typeof crypto.randomUUID === 'function'
+  ) {
     return crypto.randomUUID();
   }
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -92,8 +95,20 @@ function generateId(): string {
 
 export function generateJoinCode(): string {
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const length = 8;
   let out = '';
-  for (let i = 0; i < 6; i++) {
+  if (
+    typeof crypto !== 'undefined' &&
+    typeof crypto.getRandomValues === 'function'
+  ) {
+    const bytes = new Uint8Array(length);
+    crypto.getRandomValues(bytes);
+    for (let i = 0; i < length; i++) {
+      out += chars[bytes[i] % chars.length];
+    }
+    return out;
+  }
+  for (let i = 0; i < length; i++) {
     out += chars[Math.floor(Math.random() * chars.length)];
   }
   return out;
@@ -171,7 +186,8 @@ export async function refreshActiveProfile(): Promise<AppProfile | null> {
         const profile = synced as AppProfile;
         setActiveProfile(profile);
         if (profile.theme_pref) applyTheme(profile.theme_pref);
-        if (profile.notification_pref) saveNotificationPref(profile.notification_pref);
+        if (profile.notification_pref)
+          saveNotificationPref(profile.notification_pref);
         return profile;
       }
       // Fallback profile if SQL migration 002 hasn't been run yet
@@ -446,6 +462,12 @@ export async function updateUserProfile(
                 upi_id: updated.upi_id ?? m.upi_id,
                 upi_number: updated.upi_number ?? m.upi_number,
                 upi_qr_data: updated.upi_qr_data ?? m.upi_qr_data,
+                bank_account_name:
+                  updated.bank_account_name ?? m.bank_account_name,
+                bank_name: updated.bank_name ?? m.bank_name,
+                bank_account_number:
+                  updated.bank_account_number ?? m.bank_account_number,
+                bank_ifsc: updated.bank_ifsc ?? m.bank_ifsc,
               }
             : m
         ),
@@ -656,73 +678,171 @@ export async function listTrips(): Promise<Trip[]> {
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
 }
 
-export async function getTripBundle(tripId: string): Promise<TripBundle | null> {
+let demoHealAttempted = false;
+
+function enrichBundleMembers(bundle: TripBundle): TripBundle {
+  const demoMembers =
+    bundle.trip.id === DEMO_TRIP_ID
+      ? createRajasthanDemoBundle().members
+      : null;
+  const activeProfile = getActiveProfile();
+
+  return {
+    ...bundle,
+    stops: sortStops(bundle.stops ?? []),
+    expenses: bundle.expenses ?? [],
+    activities: bundle.activities ?? [],
+    members: (bundle.members ?? []).map((member) => {
+      const demoFallback = demoMembers?.find((d) => d.id === member.id);
+      const isSelfProfile =
+        activeProfile &&
+        ((member.profile_id && member.profile_id === activeProfile.id) ||
+          (member.user_id &&
+            activeProfile.auth_user_id &&
+            member.user_id === activeProfile.auth_user_id));
+      const fallbackSource =
+        demoFallback ?? (isSelfProfile ? activeProfile : null);
+      if (!fallbackSource) return member;
+      return {
+        ...member,
+        upi_id: member.upi_id ?? fallbackSource.upi_id ?? null,
+        upi_number: member.upi_number ?? fallbackSource.upi_number ?? null,
+        upi_qr_data: member.upi_qr_data ?? fallbackSource.upi_qr_data ?? null,
+        bank_account_name:
+          member.bank_account_name ?? fallbackSource.bank_account_name ?? null,
+        bank_name: member.bank_name ?? fallbackSource.bank_name ?? null,
+        bank_account_number:
+          member.bank_account_number ??
+          fallbackSource.bank_account_number ??
+          null,
+        bank_ifsc: member.bank_ifsc ?? fallbackSource.bank_ifsc ?? null,
+      };
+    }),
+  };
+}
+
+function isBrokenDemoBundle(tripId: string, bundle: TripBundle): boolean {
+  if (tripId !== DEMO_TRIP_ID) return false;
+  const missingSplits =
+    bundle.expenses.length > 0 &&
+    bundle.expenses.every((e) => (e.splits?.length ?? 0) === 0);
+  const missingActivities = (bundle.activities?.length ?? 0) === 0;
+  return missingSplits || missingActivities;
+}
+
+async function fetchSupabaseTripBundleOnce(
+  tripId: string,
+  profileId: string | null
+): Promise<TripBundle | null> {
+  const supabase = createSupabaseBrowserClient();
+  if (!supabase) return null;
+
+  const { data: rpcBundle, error: rpcErr } = await supabase.rpc(
+    'get_trip_bundle_rpc',
+    {
+      p_trip_id: tripId,
+      p_profile_id: profileId,
+    }
+  );
+
+  if (!rpcErr && rpcBundle) {
+    const parsed = rpcBundle as TripBundle;
+    return enrichBundleMembers({
+      trip: parsed.trip,
+      members: parsed.members ?? [],
+      stops: sortStops(parsed.stops ?? []),
+      expenses: parsed.expenses ?? [],
+      activities: parsed.activities ?? [],
+    });
+  }
+
+  const [tripRes, memRes, stopRes, expRes, actRes] = await Promise.all([
+    supabase.from('trips').select('*').eq('id', tripId).maybeSingle(),
+    supabase
+      .from('trip_members')
+      .select('*')
+      .eq('trip_id', tripId)
+      .order('joined_at', { ascending: true }),
+    supabase
+      .from('route_stops')
+      .select('*')
+      .eq('trip_id', tripId)
+      .order('stop_order', { ascending: true }),
+    supabase
+      .from('expenses')
+      .select('*, expense_splits(*)')
+      .eq('trip_id', tripId)
+      .order('expense_date', { ascending: false }),
+    supabase
+      .from('trip_activities')
+      .select('*')
+      .eq('trip_id', tripId)
+      .order('created_at', { ascending: false })
+      .limit(50),
+  ]);
+
+  if (!tripRes.error && tripRes.data) {
+    const expenses: ExpenseWithSplits[] = (expRes.data ?? []).map((row) => {
+      const { expense_splits, ...rest } = row as ExpenseWithSplits & {
+        expense_splits?: ExpenseWithSplits['splits'];
+      };
+      return {
+        ...rest,
+        splits: expense_splits ?? [],
+      };
+    });
+
+    return enrichBundleMembers({
+      trip: tripRes.data as Trip,
+      members: (memRes.data ?? []) as TripMember[],
+      stops: sortStops((stopRes.data ?? []) as RouteStop[]),
+      expenses,
+      activities: (actRes.data ?? []) as TripActivity[],
+    });
+  }
+
+  return null;
+}
+
+export async function getTripBundle(
+  tripId: string
+): Promise<TripBundle | null> {
   const activeProfile = getActiveProfile();
   const supabase = createSupabaseBrowserClient();
 
   if (supabase) {
-    const { data: rpcBundle, error: rpcErr } = await supabase.rpc(
-      'get_trip_bundle_rpc',
-      {
-        p_trip_id: tripId,
-        p_profile_id: activeProfile?.id ?? null,
-      }
+    let remote = await fetchSupabaseTripBundleOnce(
+      tripId,
+      activeProfile?.id ?? null
     );
-
-    if (!rpcErr && rpcBundle) {
-      const parsed = rpcBundle as TripBundle;
-      return {
-        trip: parsed.trip,
-        members: parsed.members ?? [],
-        stops: sortStops(parsed.stops ?? []),
-        expenses: parsed.expenses ?? [],
-        activities: parsed.activities ?? [],
-      };
+    if (
+      remote &&
+      isBrokenDemoBundle(tripId, remote) &&
+      !demoHealAttempted &&
+      typeof window !== 'undefined'
+    ) {
+      demoHealAttempted = true;
+      try {
+        await fetch('/api/demo/seed', { method: 'POST' });
+        const healed = await fetchSupabaseTripBundleOnce(
+          tripId,
+          activeProfile?.id ?? null
+        );
+        if (healed) remote = healed;
+      } catch {
+        // Fallback below preserves deterministic demo math if network fails
+      }
     }
-
-    const [tripRes, memRes, stopRes, expRes, actRes] = await Promise.all([
-      supabase.from('trips').select('*').eq('id', tripId).maybeSingle(),
-      supabase
-        .from('trip_members')
-        .select('*')
-        .eq('trip_id', tripId)
-        .order('joined_at', { ascending: true }),
-      supabase
-        .from('route_stops')
-        .select('*')
-        .eq('trip_id', tripId)
-        .order('stop_order', { ascending: true }),
-      supabase
-        .from('expenses')
-        .select('*, expense_splits(*)')
-        .eq('trip_id', tripId)
-        .order('expense_date', { ascending: false }),
-      supabase
-        .from('trip_activities')
-        .select('*')
-        .eq('trip_id', tripId)
-        .order('created_at', { ascending: false })
-        .limit(50),
-    ]);
-
-    if (!tripRes.error && tripRes.data) {
-      const expenses: ExpenseWithSplits[] = (expRes.data ?? []).map((row) => {
-        const { expense_splits, ...rest } = row as ExpenseWithSplits & {
-          expense_splits?: ExpenseWithSplits['splits'];
-        };
-        return {
-          ...rest,
-          splits: expense_splits ?? [],
-        };
-      });
-
-      return {
-        trip: tripRes.data as Trip,
-        members: (memRes.data ?? []) as TripMember[],
-        stops: sortStops((stopRes.data ?? []) as RouteStop[]),
-        expenses,
-        activities: (actRes.data ?? []) as TripActivity[],
-      };
+    if (remote) {
+      if (isBrokenDemoBundle(tripId, remote)) {
+        const canonicalDemo = createRajasthanDemoBundle();
+        return enrichBundleMembers({
+          ...remote,
+          expenses: canonicalDemo.expenses,
+          activities: canonicalDemo.activities,
+        });
+      }
+      return remote;
     }
   }
 
@@ -736,13 +856,13 @@ export async function getTripBundle(tripId: string): Promise<TripBundle | null> 
 
   const local = store[tripId];
   if (!local) return null;
-  return {
+  return enrichBundleMembers({
     ...local,
     stops: sortStops(local.stops),
     expenses: [...local.expenses].sort((a, b) =>
       b.expense_date.localeCompare(a.expense_date)
     ),
-  };
+  });
 }
 
 export async function findTripByJoinCode(code: string): Promise<Trip | null> {
@@ -751,10 +871,9 @@ export async function findTripByJoinCode(code: string): Promise<Trip | null> {
 
   const supabase = createSupabaseBrowserClient();
   if (supabase) {
-    const { data: rpcData } = await supabase.rpc(
-      'find_trip_by_join_code_rpc',
-      { p_join_code: normalized }
-    );
+    const { data: rpcData } = await supabase.rpc('find_trip_by_join_code_rpc', {
+      p_join_code: normalized,
+    });
     if (Array.isArray(rpcData) && rpcData[0]) {
       return rpcData[0] as Trip;
     }
@@ -872,6 +991,10 @@ export async function createTrip(input: CreateTripInput): Promise<string> {
     upi_id: input.creatorUpi?.trim() || activeProfile?.upi_id || null,
     upi_number: activeProfile?.upi_number ?? null,
     upi_qr_data: activeProfile?.upi_qr_data ?? null,
+    bank_account_name: activeProfile?.bank_account_name ?? null,
+    bank_name: activeProfile?.bank_name ?? null,
+    bank_account_number: activeProfile?.bank_account_number ?? null,
+    bank_ifsc: activeProfile?.bank_ifsc ?? null,
     role: 'admin',
     joined_at: now,
     left_at: null,
@@ -968,6 +1091,13 @@ export async function joinTripByCode(params: {
       p_profile_id: activeProfile?.id ?? null,
       p_mobile_no: params.mobileNo?.trim() || activeProfile?.mobile_no || null,
     });
+    if (error) {
+      if (error.message.toLowerCase().includes('closed')) {
+        throw new Error(
+          'This trip is closed and no longer accepts new members'
+        );
+      }
+    }
     if (!error && data) {
       const parsed = data as {
         trip_id: string;
@@ -985,6 +1115,9 @@ export async function joinTripByCode(params: {
   const trip = await findTripByJoinCode(normalizedCode);
   if (!trip) {
     throw new Error(`No trip found matching invite code "${normalizedCode}"`);
+  }
+  if (trip.status === 'closed') {
+    throw new Error('This trip is closed and no longer accepts new members');
   }
 
   const joinedAt = params.joinedAt ?? new Date().toISOString();
@@ -1015,6 +1148,10 @@ export async function joinTripByCode(params: {
       upi_id: params.upiId?.trim() || activeProfile?.upi_id || null,
       upi_number: activeProfile?.upi_number ?? null,
       upi_qr_data: activeProfile?.upi_qr_data ?? null,
+      bank_account_name: activeProfile?.bank_account_name ?? null,
+      bank_name: activeProfile?.bank_name ?? null,
+      bank_account_number: activeProfile?.bank_account_number ?? null,
+      bank_ifsc: activeProfile?.bank_ifsc ?? null,
       role: 'member',
       joined_at: joinedAt,
       left_at: null,
@@ -1104,7 +1241,18 @@ export async function updateTripMember(
   patch: Partial<
     Pick<
       TripMember,
-      'role' | 'left_at' | 'is_active' | 'upi_id' | 'joined_at' | 'display_name'
+      | 'role'
+      | 'left_at'
+      | 'is_active'
+      | 'upi_id'
+      | 'upi_number'
+      | 'upi_qr_data'
+      | 'bank_account_name'
+      | 'bank_name'
+      | 'bank_account_number'
+      | 'bank_ifsc'
+      | 'joined_at'
+      | 'display_name'
     >
   >,
   actorName: string,
@@ -1375,7 +1523,11 @@ export async function reorderStops(
   updateLocalBundle(tripId, (bundle) => ({
     ...bundle,
     stops: reorderRouteStops(bundle.stops, orderedStopIds),
-    activities: prependLocalActivity(bundle, actorName, 'Reordered route stops'),
+    activities: prependLocalActivity(
+      bundle,
+      actorName,
+      'Reordered route stops'
+    ),
   }));
 }
 
@@ -1403,7 +1555,11 @@ export async function deleteRouteStop(
       ...bundle,
       stops: removeStopFromRoute(bundle.stops, stopId),
       activities: target
-        ? prependLocalActivity(bundle, actorName, `Removed stop "${target.name}"`)
+        ? prependLocalActivity(
+            bundle,
+            actorName,
+            `Removed stop "${target.name}"`
+          )
         : bundle.activities,
     };
   });
@@ -1426,7 +1582,9 @@ export async function upsertExpense(
   const activeProfile = getActiveProfile();
   const supabase = createSupabaseBrowserClient();
   if (supabase) {
-    const { data, error } = await supabase.rpc('upsert_expense_with_splits', {
+    const rpcPayload = (
+      splitTypeOverride: UpsertExpenseInput['splitType']
+    ) => ({
       p_expense_id: input.id ?? null,
       p_trip_id: tripId,
       p_title: input.title.trim(),
@@ -1434,7 +1592,7 @@ export async function upsertExpense(
       p_category: input.category,
       p_expense_date: input.expenseDate,
       p_paid_by_member_id: input.paidByMemberId,
-      p_split_type: input.splitType,
+      p_split_type: splitTypeOverride,
       p_is_fixed_cost: input.isFixedCost,
       p_override_ineligible: input.overrideIneligible,
       p_created_by_member_id: input.createdByMemberId,
@@ -1442,7 +1600,24 @@ export async function upsertExpense(
       p_actor_name: actorName,
       p_profile_id: activeProfile?.id ?? null,
     });
-    if (error) throw new Error(error.message);
+    const { data, error } = await supabase.rpc(
+      'upsert_expense_with_splits',
+      rpcPayload(input.splitType)
+    );
+    if (error) {
+      if (
+        (input.splitType === 'shares' || input.splitType === 'percent') &&
+        error.message.includes('split_type')
+      ) {
+        const retry = await supabase.rpc(
+          'upsert_expense_with_splits',
+          rpcPayload('exact')
+        );
+        if (retry.error) throw new Error(retry.error.message);
+        return retry.data as string;
+      }
+      throw new Error(error.message);
+    }
     return data as string;
   }
 
@@ -1492,6 +1667,39 @@ export async function upsertExpense(
   return expenseId;
 }
 
+export async function markSettlementPaid(params: {
+  tripId: string;
+  fromMember: TripMember;
+  toMember: TripMember;
+  amountMinor: number;
+  actorName: string;
+  method?: 'Bank / UPI' | 'Bank Transfer' | 'UPI';
+}): Promise<string> {
+  const methodLabel = params.method ?? 'Bank / UPI';
+  const title = `[Settlement] ${params.fromMember.display_name} → ${params.toMember.display_name} (${methodLabel})`;
+  return upsertExpense(
+    params.tripId,
+    {
+      title,
+      amountMinor: params.amountMinor,
+      category: 'other',
+      expenseDate: new Date().toISOString(),
+      paidByMemberId: params.fromMember.id,
+      splitType: 'exact',
+      isFixedCost: false,
+      overrideIneligible: true,
+      createdByMemberId: params.fromMember.id,
+      splits: [
+        {
+          member_id: params.toMember.id,
+          share_minor: params.amountMinor,
+        },
+      ],
+    },
+    params.actorName
+  );
+}
+
 export async function deleteExpense(
   tripId: string,
   expenseId: string,
@@ -1538,7 +1746,12 @@ export function subscribeToTrip(
       .channel(`trip-workspace-${tripId}`)
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'trips', filter: `id=eq.${tripId}` },
+        {
+          event: '*',
+          schema: 'public',
+          table: 'trips',
+          filter: `id=eq.${tripId}`,
+        },
         onSync
       )
       .on(

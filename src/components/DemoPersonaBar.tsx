@@ -58,28 +58,32 @@ export function DemoPersonaBar({
                 key={member.id}
                 type="button"
                 onClick={() => onSelectPersona(member.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                   active
-                    ? 'bg-white text-neutral-950 shadow-xs'
-                    : 'border border-white/15 bg-white/[0.06] text-white/80 hover:bg-white/15 hover:text-white'
+                    ? 'border border-cyan-400/85 bg-[#061824]/85 text-white shadow-[0_0_14px_rgba(34,211,238,0.35),inset_0_0_10px_rgba(34,211,238,0.14)]'
+                    : 'border border-white/15 bg-white/[0.06] text-white/80 hover:border-cyan-300/45 hover:bg-cyan-400/12 hover:text-white'
                 }`}
               >
                 {member.role === 'admin' ? (
-                  <Shield className="h-3 w-3" />
+                  <Shield
+                    className={`h-3 w-3 ${active ? 'text-cyan-300' : ''}`}
+                  />
                 ) : (
-                  <User className="h-3 w-3" />
+                  <User
+                    className={`h-3 w-3 ${active ? 'text-cyan-300' : ''}`}
+                  />
                 )}
                 <span>{member.display_name}</span>
                 <span
                   className={`text-[10px] ${
-                    active ? 'text-neutral-600' : 'text-white/50'
+                    active ? 'text-cyan-200/85' : 'text-white/50'
                   }`}
                 >
                   {member.role === 'admin'
                     ? '(Admin)'
                     : isLateJoiner
-                    ? '(Day 4)'
-                    : '(Member)'}
+                      ? '(Day 4)'
+                      : '(Member)'}
                 </span>
               </button>
             );
@@ -91,11 +95,9 @@ export function DemoPersonaBar({
           onClick={handleReset}
           disabled={resetting}
           title="Reset Rajasthan Demo Trip to initial state"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/20 bg-white/[0.08] px-3 py-1.5 text-xs font-semibold text-white/85 hover:bg-white/20 disabled:opacity-50 cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-cyan-300/40 bg-[#061824]/70 px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:border-cyan-300 hover:bg-cyan-400/15 disabled:opacity-50 cursor-pointer"
         >
-          <RotateCcw
-            className={`h-3 w-3 ${resetting ? 'animate-spin' : ''}`}
-          />
+          <RotateCcw className={`h-3 w-3 ${resetting ? 'animate-spin' : ''}`} />
           <span className="hidden sm:inline">Reset</span>
         </button>
       </div>

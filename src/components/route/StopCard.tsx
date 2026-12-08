@@ -5,12 +5,15 @@ import { CSS } from '@dnd-kit/utilities';
 import {
   ArrowDown,
   ArrowUp,
+  ChevronDown,
   Clock,
+  Compass,
   Edit3,
   GripVertical,
   MapPin,
   StickyNote,
   Trash2,
+  Utensils,
 } from 'lucide-react';
 import * as React from 'react';
 import { formatDateTimeReadable } from '@/lib/format';
@@ -53,6 +56,57 @@ export function StopCard({
   const isOrigin = index === 0;
   const isDestination = index === totalStops - 1;
 
+  const [exploreOpen, setExploreOpen] = React.useState(false);
+  const [exploreLoading, setExploreLoading] = React.useState(false);
+  const [exploreError, setExploreError] = React.useState<string | null>(null);
+  const [insights, setInsights] = React.useState<{
+    places: Array<{ name: string; why: string }>;
+    food: Array<{ dish: string; where: string }>;
+    tip: string;
+  } | null>(null);
+
+  async function handleToggleExplore() {
+    const nextOpen = !exploreOpen;
+    setExploreOpen(nextOpen);
+    if (!nextOpen || insights || exploreLoading) return;
+
+    const cacheKey = `trippo_stop_insights_${stop.name.trim().toLowerCase()}`;
+    try {
+      const saved = window.localStorage.getItem(cacheKey);
+      if (saved) {
+        setInsights(JSON.parse(saved));
+        return;
+      }
+    } catch {
+      // ignore localStorage read errors
+    }
+
+    setExploreLoading(true);
+    setExploreError(null);
+    try {
+      const res = await fetch('/api/stops/insights', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stopName: stop.name }),
+      });
+      const json = await res.json();
+      if (json.available && json.data) {
+        setInsights(json.data);
+        try {
+          window.localStorage.setItem(cacheKey, JSON.stringify(json.data));
+        } catch {
+          // ignore storage quota errors
+        }
+      } else {
+        setExploreError(json.reason || 'Suggestions unavailable right now');
+      }
+    } catch {
+      setExploreError('Suggestions unavailable right now');
+    } finally {
+      setExploreLoading(false);
+    }
+  }
+
   return (
     <div
       ref={setNodeRef}
@@ -82,8 +136,8 @@ export function StopCard({
               isOrigin
                 ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
                 : isDestination
-                ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                : 'border-white/25 bg-white/10 text-white'
+                  ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                  : 'border-white/25 bg-white/10 text-white'
             }`}
           >
             {index + 1}
@@ -184,6 +238,83 @@ export function StopCard({
               </span>
             </div>
           )}
+
+          {/* Collapsible Stop Insights (Explore City) */}
+          <div className="mt-2.5 border-t border-white/10 pt-2">
+            <button
+              type="button"
+              onClick={() => void handleToggleExplore()}
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-cyan-200/85 transition-colors hover:text-cyan-100 cursor-pointer"
+            >
+              <Compass className="h-3 w-3 text-cyan-300" />
+              <span>Explore {stop.name}</span>
+              <ChevronDown
+                className={`h-3 w-3 transition-transform ${
+                  exploreOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {exploreOpen && (
+              <div className="mt-2 space-y-2 border border-white/10 bg-white/[0.03] p-2.5 text-xs">
+                {exploreLoading ? (
+                  <p className="text-[11px] text-white/60">
+                    Fetching highlights for {stop.name}...
+                  </p>
+                ) : exploreError || !insights ? (
+                  <p className="text-[11px] text-white/55">
+                    {exploreError || 'Suggestions unavailable right now'}
+                  </p>
+                ) : (
+                  <>
+                    {insights.places.length > 0 && (
+                      <div>
+                        <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+                          Places to Visit
+                        </div>
+                        <ul className="space-y-0.5 text-[11px] text-white/80">
+                          {insights.places.map((p, i) => (
+                            <li key={i}>
+                              <span className="font-semibold text-white">
+                                {p.name}
+                              </span>{' '}
+                              — {p.why}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {insights.food.length > 0 && (
+                      <div>
+                        <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                          <Utensils className="h-2.5 w-2.5" />
+                          Local Food
+                        </div>
+                        <ul className="space-y-0.5 text-[11px] text-white/80">
+                          {insights.food.map((f, i) => (
+                            <li key={i}>
+                              <span className="font-semibold text-white">
+                                {f.dish}
+                              </span>{' '}
+                              ({f.where})
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {insights.tip && (
+                      <p className="text-[11px] text-white/65">
+                        <span className="font-semibold text-white/85">
+                          Tip:
+                        </span>{' '}
+                        {insights.tip}
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

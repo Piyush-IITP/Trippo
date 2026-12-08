@@ -21,15 +21,13 @@ export function CardHeader({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn('flex flex-col gap-1 p-5 pb-3', className)}
-      {...props}
-    />
+    <div className={cn('flex flex-col gap-1 p-5 pb-3', className)} {...props} />
   );
 }
 
 export function CardTitle({
   className,
+  children,
   ...props
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
@@ -39,7 +37,9 @@ export function CardTitle({
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </h3>
   );
 }
 
@@ -49,7 +49,10 @@ export function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn('text-xs sm:text-sm text-white/65 print:text-slate-500', className)}
+      className={cn(
+        'text-xs sm:text-sm text-white/65 print:text-slate-500',
+        className
+      )}
       {...props}
     />
   );

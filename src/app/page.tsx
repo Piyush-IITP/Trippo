@@ -1,17 +1,12 @@
 'use client';
 
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Compass,
-  MapPin,
-  Plus,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin, Plus, Users } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { toast } from 'sonner';
+import { BrandLogo } from '@/components/BrandLogo';
 import { CreateTripModal } from '@/components/CreateTripModal';
 import { Footer } from '@/components/Footer';
 import { JourneyBackground } from '@/components/JourneyBackground';
@@ -89,12 +84,14 @@ export default function LandingPage() {
     <div className="relative min-h-screen overflow-x-clip bg-neutral-950 text-white">
       {/* Full-Page Animated Scenic Background + Curvy Bus Route Motion */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-roadtrip.jpg"
+        <Image
+          src="/images/hero-roadtrip.webp"
           alt=""
           aria-hidden="true"
-          className="animate-ken-burns h-full w-full object-cover object-center"
+          fill
+          priority
+          sizes="100vw"
+          className="animate-ken-burns object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-neutral-950/55 to-neutral-950/92" />
         <div className="animate-ambient-drift absolute -right-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-amber-500/15 blur-3xl" />
@@ -129,10 +126,10 @@ export default function LandingPage() {
                     <Link href="/auth">
                       <Button
                         size="lg"
-                        className="h-14 rounded-full bg-white px-10 text-base font-bold text-neutral-950 shadow-[0_20px_45px_rgba(0,0,0,0.5)] hover:bg-neutral-100 dark:bg-white dark:text-neutral-950"
+                        className="h-14 px-10 text-base font-bold"
                       >
                         Get Started
-                        <ArrowRight className="h-5 w-5" />
+                        <ArrowRight className="h-5 w-5 text-cyan-300" />
                       </Button>
                     </Link>
                   </div>
@@ -142,15 +139,15 @@ export default function LandingPage() {
               /* Signed-In Full-Page Hero with Frosted Glass Action Bar */
               <section className="flex min-h-[62vh] flex-col justify-center space-y-8 py-6">
                 <div className="animate-fade-up inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-md">
-                  <Compass className="h-3.5 w-3.5" />
+                  <BrandLogo className="h-4 w-4" />
                   <span>
                     {profile
                       ? `Welcome back, ${profile.display_name}${
                           profile.mobile_no
                             ? ` · ${profile.mobile_no}`
                             : profile.email
-                            ? ` · ${profile.email}`
-                            : ''
+                              ? ` · ${profile.email}`
+                              : ''
                         }`
                       : 'Trippo'}
                   </span>
@@ -201,9 +198,9 @@ export default function LandingPage() {
                       <Button
                         type="button"
                         onClick={() => setCreateOpen(true)}
-                        className="h-11 rounded-xl bg-white px-5 text-sm font-bold text-neutral-950 hover:bg-neutral-100 dark:bg-white dark:text-neutral-950"
+                        className="h-11 px-5 text-sm font-bold"
                       >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-4 w-4 text-cyan-300" />
                         Create New Trip
                       </Button>
 
@@ -212,7 +209,7 @@ export default function LandingPage() {
                         variant="glass"
                         onClick={() => handleLaunchDemo(false)}
                         disabled={launchingDemo}
-                        className="h-11 rounded-xl bg-black/40 px-5 text-sm font-semibold text-white hover:bg-black/60"
+                        className="h-11 px-5 text-sm font-semibold"
                       >
                         {launchingDemo
                           ? 'Loading Demo...'
@@ -310,12 +307,15 @@ export default function LandingPage() {
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div className="group relative overflow-hidden rounded-3xl border border-white/20 bg-neutral-900/70 text-white shadow-xl backdrop-blur-xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/dest-rajasthan.jpg"
-                    alt="Royal Rajasthan Roadtrip in Udaipur"
-                    className="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
+                  <div className="relative h-72 w-full">
+                    <Image
+                      src="/images/dest-rajasthan.webp"
+                      alt="Royal Rajasthan Roadtrip in Udaipur"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
 
                   <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-2">
@@ -349,22 +349,24 @@ export default function LandingPage() {
                         type="button"
                         onClick={() => handleLaunchDemo(false)}
                         disabled={launchingDemo}
-                        className="bg-white text-neutral-950 hover:bg-neutral-100 dark:bg-white dark:text-neutral-950"
                       >
                         {launchingDemo ? 'Loading...' : 'Launch Demo'}
-                        <ArrowUpRight className="h-4 w-4" />
+                        <ArrowUpRight className="h-4 w-4 text-cyan-300" />
                       </Button>
                     </div>
                   </div>
                 </div>
 
                 <div className="group relative overflow-hidden rounded-3xl border border-white/20 bg-neutral-900/70 text-white shadow-xl backdrop-blur-xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/dest-coastal.jpg"
-                    alt="Coastal cliff highway roadtrip"
-                    className="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
+                  <div className="relative h-72 w-full">
+                    <Image
+                      src="/images/dest-coastal.webp"
+                      alt="Coastal cliff highway roadtrip"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
 
                   <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-2">
@@ -392,19 +394,15 @@ export default function LandingPage() {
                         <Button
                           type="button"
                           onClick={() => setCreateOpen(true)}
-                          className="bg-white text-neutral-950 hover:bg-neutral-100 dark:bg-white dark:text-neutral-950"
                         >
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-4 w-4 text-cyan-300" />
                           Create Trip
                         </Button>
                       ) : (
                         <Link href="/auth">
-                          <Button
-                            type="button"
-                            className="bg-white text-neutral-950 hover:bg-neutral-100 dark:bg-white dark:text-neutral-950"
-                          >
+                          <Button type="button">
                             Get Started
-                            <ArrowRight className="h-4 w-4" />
+                            <ArrowRight className="h-4 w-4 text-cyan-300" />
                           </Button>
                         </Link>
                       )}

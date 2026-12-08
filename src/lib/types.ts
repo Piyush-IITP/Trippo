@@ -1,14 +1,10 @@
-export type TravelMode = 'car' | 'bus' | 'train' | 'flight' | 'bike' | 'walking';
+export type TravelMode =
+  'car' | 'bus' | 'train' | 'flight' | 'bike' | 'walking';
 
 export type ExpenseCategory =
-  | 'stay'
-  | 'food'
-  | 'transport'
-  | 'activities'
-  | 'shopping'
-  | 'other';
+  'stay' | 'food' | 'transport' | 'activities' | 'shopping' | 'other';
 
-export type SplitType = 'equal' | 'exact';
+export type SplitType = 'equal' | 'exact' | 'shares' | 'percent';
 
 export type MemberRole = 'admin' | 'member';
 
@@ -50,6 +46,7 @@ export interface Trip {
   start_date: string; // YYYY-MM-DD
   end_date: string; // YYYY-MM-DD
   base_currency: string;
+  timezone?: string;
   join_code: string;
   status: TripStatus;
   is_demo: boolean;
@@ -70,6 +67,10 @@ export interface TripMember {
   upi_id: string | null;
   upi_number?: string | null;
   upi_qr_data?: string | null;
+  bank_account_name?: string | null;
+  bank_name?: string | null;
+  bank_account_number?: string | null;
+  bank_ifsc?: string | null;
   role: MemberRole;
   joined_at: string;
   left_at: string | null;

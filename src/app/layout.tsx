@@ -8,6 +8,13 @@ export const metadata: Metadata = {
   title: 'Trippo — Plan every stop. Split every rupee.',
   description:
     'Plan multi-modal multi-stop group trips, split shared expenses accurately for late joiners & early leavers, and settle with minimal UPI transfers.',
+  icons: {
+    icon: [
+      { url: '/images/trippo-logo.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/images/trippo-logo.png',
+    apple: '/apple-icon.png',
+  },
 };
 
 export const viewport: Viewport = {
